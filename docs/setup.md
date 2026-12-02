@@ -1,4 +1,4 @@
-# Setup Guide — xylolabs-kb
+# Setup Guide: xylolabs-kb
 
 ## Prerequisites
 
@@ -6,12 +6,12 @@
 |-------------|---------|-------|
 | Go | 1.26+ | [go.dev/dl](https://go.dev/dl/) |
 | Git | any | for cloning |
-| Docker & Docker Compose | v2+ | optional; for containerised deployment |
-| A Slack workspace | — | with permission to install apps |
-| A Google Cloud project | — | optional; for Google Workspace indexing |
-| A Notion workspace | — | optional; for Notion indexing |
+| Docker & Docker Compose | v2+ | optional; for containerized deployment |
+| A Slack workspace | n/a | with permission to install apps |
+| A Google Cloud project | n/a | optional; for Google Workspace indexing |
+| A Notion workspace | n/a | optional; for Notion indexing |
 
-xylolabs-kb uses `modernc.org/sqlite` (pure Go) — no system SQLite installation is required.
+xylolabs-kb uses `modernc.org/sqlite` (pure Go), so no system SQLite installation is required.
 
 ---
 
@@ -64,8 +64,8 @@ go build -o bin/xylolabs-kb ./cmd/xylolabs-kb/
 
 1. In the left sidebar, click **Socket Mode**
 2. Toggle **Enable Socket Mode** to On
-3. You will be prompted to create an App-Level Token — give it a name (e.g., `socket-token`) and add the scope `connections:write`
-4. Click **Generate** and copy the token (starts with `xapp-`) — this is your `SLACK_APP_TOKEN`
+3. You will be prompted to create an App-Level Token. Give it a name (e.g., `socket-token`) and add the scope `connections:write`
+4. Click **Generate** and copy the token (starts with `xapp-`). This is your `SLACK_APP_TOKEN`
 
 ### 2d. Subscribe to Events
 
@@ -79,20 +79,20 @@ go build -o bin/xylolabs-kb ./cmd/xylolabs-kb/
    - `channel_created`
 4. Click **Save Changes**
 
-The bot automatically joins all public channels during sync and new channels in real-time.
+The bot joins all public channels during sync and new channels in real-time.
 
 ### 2e. Install to Workspace
 
 1. In the left sidebar, click **OAuth & Permissions**
 2. Click **Install to Workspace** (or **Reinstall** if already installed)
 3. Approve the permissions
-4. Copy the **Bot User OAuth Token** (starts with `xoxb-`) — this is your `SLACK_BOT_TOKEN`
+4. Copy the **Bot User OAuth Token** (starts with `xoxb-`). This is your `SLACK_BOT_TOKEN`
 
 ### 2f. Copy the Signing Secret
 
 1. In the left sidebar, click **Basic Information**
 2. Scroll to **App Credentials**
-3. Copy the **Signing Secret** — this is your `SLACK_SIGNING_SECRET`
+3. Copy the **Signing Secret**. This is your `SLACK_SIGNING_SECRET`
 
 ---
 
@@ -114,7 +114,7 @@ In **APIs & Services > Library**, enable:
 - **Google Slides API**
 - **Google Calendar API**
 
-### 3c. Option A — OAuth2 (individual user access)
+### 3c. Option A: OAuth2 (individual user access)
 
 Best for indexing a personal or small team workspace.
 
@@ -125,14 +125,14 @@ Best for indexing a personal or small team workspace.
 5. Set `GOOGLE_CREDENTIALS_FILE` to the path of that JSON file
 6. On first run, the bot prints an authorization URL. Open it in a browser, sign in with the Google account whose Drive you want to index, and grant the requested permissions. The OAuth token is saved to `GOOGLE_TOKEN_FILE` and reused on subsequent runs.
 
-**Required OAuth scopes (configured automatically from credentials):**
+**Required OAuth scopes:**
 - `https://www.googleapis.com/auth/drive.readonly`
 - `https://www.googleapis.com/auth/documents.readonly`
 - `https://www.googleapis.com/auth/spreadsheets.readonly`
 - `https://www.googleapis.com/auth/presentations.readonly`
 - `https://www.googleapis.com/auth/calendar.readonly`
 
-### 3c. Option B — Service Account (domain-wide delegation)
+### 3c. Option B: Service Account (domain-wide delegation)
 
 Best for indexing an entire Google Workspace organization.
 
@@ -165,7 +165,7 @@ Skip this section if you do not need Notion indexing. Set `NOTION_ENABLED=false`
 4. Under **Capabilities**, enable:
    - **Read content**
 5. Click **Submit**
-6. Copy the **Internal Integration Token** (starts with `ntn_`) — this is your `NOTION_API_KEY`
+6. Copy the **Internal Integration Token** (starts with `ntn_`). This is your `NOTION_API_KEY`
 
 ### 4b. Share pages with the integration
 
@@ -176,13 +176,13 @@ For each Notion page or database you want indexed:
 3. Click **Connections**
 4. Find and add your integration by name
 
-You only need to share root pages — the connector recursively crawls child pages.
+You only need to share root pages. The connector recursively crawls child pages.
 
 ### 4c. Get page IDs
 
 For each root page you share with the integration:
 1. Open the page in Notion
-2. Copy its URL — it looks like `https://notion.so/Workspace-Name-abc123def456...`
+2. Copy its URL. It looks like `https://notion.so/Workspace-Name-abc123def456...`
 3. The page ID is the last segment of the URL (the hex string)
 
 Set `NOTION_ROOT_PAGES` to a comma-separated list of these IDs.
@@ -191,14 +191,14 @@ Set `NOTION_ROOT_PAGES` to a comma-separated list of these IDs.
 
 ## 4b. Set Up Gemini AI (Optional)
 
-The Gemini API powers the Slack bot (question answering) and image content extraction. Without it, the bot will not respond to messages but KB ingestion still works.
+The Slack bot (question answering) and image content extraction use the Gemini API. Without it, the bot does not respond to messages but KB ingestion still works.
 
 ### Get an API key
 
 1. Go to [Google AI Studio](https://aistudio.google.com/apikey)
 2. Click **Create API Key**
 3. Select your Google Cloud project (or create one)
-4. Copy the key — this is your `GEMINI_API_KEY`
+4. Copy the key. This is your `GEMINI_API_KEY`
 
 ### Enable App Home for DMs
 
@@ -261,7 +261,7 @@ NOTION_SYNC_INTERVAL=5m    # Code default: 10m; .env.example overrides to 5m
 NOTION_ROOT_PAGES=abc123,def456
 ```
 
-> **Note:** The `SLACK_ENABLED`, `GOOGLE_ENABLED`, and `NOTION_ENABLED` variables in `.env.example` are for documentation convenience. The application auto-detects enabled connectors based on credential presence: Slack requires both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN`, Google requires `GOOGLE_CREDENTIALS_FILE` to exist on disk, and Notion requires `NOTION_API_KEY` to be set.
+> The `SLACK_ENABLED`, `GOOGLE_ENABLED`, and `NOTION_ENABLED` variables in `.env.example` are for documentation convenience. The application auto-detects enabled connectors based on credential presence: Slack requires both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN`, Google requires `GOOGLE_CREDENTIALS_FILE` to exist on disk, and Notion requires `NOTION_API_KEY` to be set.
 
 ---
 
@@ -292,7 +292,7 @@ If you enabled Google and it is the first run with OAuth2, you will see:
 2025-12-01T09:00:00Z INFO google auth required url=https://accounts.google.com/o/oauth2/...
 ```
 
-Open that URL, complete the OAuth flow, and the service will continue automatically.
+Open that URL and complete the OAuth flow. The service then continues.
 
 ### Verify the API is up
 
@@ -343,7 +343,7 @@ sudo journalctl -u xylolabs-kb -f
 
 ### Automated Deployment
 
-The `scripts/deploy.sh` script automates the full deployment cycle:
+`scripts/deploy.sh` automates deployment:
 
 ```bash
 # Build ARM64 binaries, upload to server, restart service
@@ -433,15 +433,15 @@ The OAuth2 scopes or service account domain-wide delegation scopes do not includ
 
 ### Notion: pages not being indexed
 
-Ensure you have explicitly shared each root page with the integration (step 4b). Notion does not grant integrations access to all pages by default — each page must be connected individually.
+Ensure you have explicitly shared each root page with the integration (step 4b). Notion does not grant integrations access to all pages by default. Each page must be connected individually.
 
 ### Notion: "Could not find page" for a page ID
 
-Double-check the page ID from the URL. Notion page URLs end in a hyphenated title followed by a 32-character hex ID — only the hex part is the page ID.
+Double-check the page ID from the URL. Notion page URLs end in a hyphenated title followed by a 32-character hex ID. Only the hex part is the page ID.
 
 ### High disk usage
 
-Check `ATTACHMENT_PATH` — all file attachments are stored locally. To reduce disk usage:
+Check `ATTACHMENT_PATH`: all file attachments are stored locally. To reduce disk usage:
 - Set `SLACK_CHANNELS` to index only high-value channels
 - Set `GOOGLE_DRIVE_FOLDERS` to index only specific folders
 - Implement a retention policy by periodically deleting old attachment files and clearing their `local_path` in the database
@@ -459,4 +459,4 @@ curl http://localhost:8080/stats
 curl http://localhost:8080/sync/status
 ```
 
-The service continues normal operation while syncing — the API remains available throughout.
+The API remains available while the service syncs.

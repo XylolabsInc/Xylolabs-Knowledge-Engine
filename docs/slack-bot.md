@@ -1,6 +1,6 @@
-# Slack Bot Guide — xylolabs-kb
+# Slack Bot Guide: xylolabs-kb
 
-The Slack bot allows users to ask questions about knowledge base content directly in Slack. When `GEMINI_API_KEY` is configured, the bot listens for @mentions and direct messages, searches the KB for relevant context, and uses Gemini AI to generate grounded, contextual responses.
+The Slack bot answers questions about knowledge base content directly in Slack. When `GEMINI_API_KEY` is configured, the bot listens for @mentions and direct messages, searches the KB for relevant context, and uses Gemini to generate grounded responses.
 
 ---
 
@@ -66,7 +66,7 @@ SLACK_APP_TOKEN=xapp-...
 SLACK_SIGNING_SECRET=...
 ```
 
-The `KB_REPO_DIR` must point to a local clone of the markdown knowledge repository. The bot will `git pull` automatically before each query.
+The `KB_REPO_DIR` must point to a local clone of the markdown knowledge repository. The bot runs a rate-limited `git pull` before each query.
 
 Plugins (for example DaouOffice) are configured separately; see [Connected Systems (Plugins)](#connected-systems-plugins).
 
@@ -117,21 +117,19 @@ Post reply directly in thread
         └── chat.postMessage in thread (for mentions) or DM channel (for DMs)
 ```
 
-The bot posts the final response directly without a typing indicator, keeping the conversation clean.
+The bot posts the final response directly, without a typing indicator.
 
 ### DM Filtering
 
-The bot only processes DM events for channels it is actually a participant in. Slack occasionally delivers `message.im` events for DMs between other users (depending on workspace scopes and event delivery quirks); replying to those returns `channel_not_found` and the user sees nothing back. To avoid that silent-failure mode:
+The bot only processes DM events for channels it is a participant in. Slack occasionally delivers `message.im` events for DMs between other users; replying to those returns `channel_not_found` and the user sees nothing back. To avoid that silent failure:
 
 - At startup and every 10 minutes, the connector calls `conversations.list?types=im` to cache the bot's accessible DM channel IDs.
 - On cache miss for an incoming DM event, the connector verifies access via `conversations.info` and caches the positive or negative result (1-hour TTL on the negative cache).
 - DM events whose channel is not reachable are dropped before any Gemini call, so no compute is wasted on undeliverable replies.
 
-This also keeps the bot honest about its surface area: it never tries to butt into conversations it has no business in.
-
 ### Tool Calling (Function Calling)
 
-The bot supports Gemini function calling to perform write operations on Google Drive and Notion. When a user asks the bot to create a document or upload a file, the bot uses Gemini's function calling mechanism — not text-based tool invocation.
+The bot supports Gemini function calling to perform write operations on Google Drive and Notion. When a user asks the bot to create a document or upload a file, the bot uses Gemini's function calling mechanism, not text-based tool invocation.
 
 #### Available Tools
 
@@ -178,31 +176,30 @@ Gemini returns response
 ```
 
 The tool loop runs at most 13 rounds (`maxToolIterations`). Research-style requests
-— "read this thread and write up the meeting notes" — legitimately need several
+("read this thread and write up the meeting notes") need several
 searches and fetches before an answer can be formed; an earlier limit of 6 was
 routinely exhausted mid-investigation.
 
 If the model is still emitting function calls at the limit, the handler makes one
-final call with the tools list cleared **and appends an explicit instruction** to
+final call with the tools list cleared and appends an explicit instruction to
 write the answer now from the information already gathered, to state what is
 missing if incomplete, and to reply in the user's language. The instruction is
-load-bearing: re-sending the request with only `Tools` cleared leaves the model
-with nothing to act on — its last turn was a tool call — and it reliably returns
+needed because re-sending the request with only `Tools` cleared leaves the model
+with nothing to act on (its last turn was a tool call), and it reliably returns
 an empty response.
 
-Should the final response still come back empty, the handler posts a short
-fallback message in the configured `LANGUAGE` rather than posting nothing.
-Silence is the worst failure mode here, because the user cannot tell whether the
-bot failed or is still working.
+If the final response still comes back empty and the bot has no reaction or
+file to send, the handler posts a short fallback message in the configured `LANGUAGE` rather than posting nothing,
+because the user cannot tell whether the bot failed or is still working.
 
 #### Tool Usage Guide
 
-- **"올려줘" / "업로드"** → `upload_to_drive` — uploads the original attached file as-is
-- **"문서 만들어줘" / "작성해줘"** → `create_google_doc` — creates a new Google Docs document
-- **"폴더 만들어줘"** → `create_drive_folder` — creates a folder, can be used before uploading
-- **"삭제해줘"** → `delete_drive_file` — deletes a file or folder by ID
-- **"이름 바꿔줘"** → `rename_drive_file` — renames a file or folder
-- **"내용 수정해줘"** → `edit_google_doc` — replaces content of an existing Doc
+- **"올려줘" / "업로드"** → `upload_to_drive`: uploads the original attached file as-is
+- **"문서 만들어줘" / "작성해줘"** → `create_google_doc`: creates a new Google Docs document
+- **"폴더 만들어줘"** → `create_drive_folder`: creates a folder, can be used before uploading
+- **"삭제해줘"** → `delete_drive_file`: deletes a file or folder by ID
+- **"이름 바꿔줘"** → `rename_drive_file`: renames a file or folder
+- **"내용 수정해줘"** → `edit_google_doc`: replaces content of an existing Doc
 
 #### Setup Requirements
 
@@ -216,23 +213,15 @@ For Notion write operations, the integration needs **Insert content** and **Upda
 
 ### Thread Continuation
 
-Once the bot replies in a thread, all subsequent messages in that thread are handled automatically — no @mention needed. The bot uses a dual-cache system:
+Once the bot replies in a thread, subsequent messages in that thread are handled without an @mention. The bot uses a dual-cache system:
 
-1. **Positive cache** — threads where the bot has already replied (in-memory, no expiration)
-2. **Negative cache** — threads confirmed not involving the bot (5-minute TTL)
-3. **API fallback** — on cache miss, queries Slack API for bot messages in the thread
-
-This enables natural multi-turn conversations without requiring users to @mention the bot in every message.
+1. **Positive cache**: threads where the bot has already replied (in-memory, no expiration)
+2. **Negative cache**: threads confirmed not involving the bot (5-minute TTL)
+3. **API fallback**: on cache miss, queries Slack API for bot messages in the thread
 
 ### Multi-turn Context
 
-For thread conversations, the bot fetches up to 20 prior messages from the thread and includes them as conversation history in the Gemini prompt. This enables:
-
-- Follow-up questions that reference earlier context
-- The bot "remembering" what was discussed earlier in the thread
-- Natural conversational flow without repeating context
-
-Messages are formatted with proper user/model turn alternation as required by the Gemini API.
+For thread conversations, the bot fetches up to 20 prior messages from the thread and includes them as conversation history in the Gemini prompt. Messages are formatted with user/model turn alternation, as the Gemini API requires.
 
 ### Bidirectional Learning
 
@@ -240,14 +229,14 @@ When users share factual information (e.g., phone numbers, account details, comp
 
 These blocks are:
 1. Extracted from the Gemini response
-2. Stripped from the visible reply (users don't see them)
+2. Stripped from the visible reply
 3. Saved asynchronously to the knowledge repo via `kbReader.SaveFact()`
 
-The bot only learns factual information — opinions, questions, and already-known facts are ignored.
+The system prompt tells Gemini to skip opinions, questions, and already-known facts.
 
 ### Business Document Lookup
 
-The bot has specialized rules for company information queries:
+The system prompt has rules for company information queries:
 
 - **Business registration** (`사업자등록증`): provides exact values for registration numbers, corporate registration numbers, representative names, company address, business type
 - **Financial details**: bank account numbers, seals (`인감`), articles of incorporation (`정관`)
@@ -272,20 +261,18 @@ Gemini responses are converted from Markdown to Slack mrkdwn before posting:
 
 Replies are capped at 10,000 characters overall and split into 3,000-character Slack Block Kit sections at paragraph or line boundaries, so a long answer arrives as multiple consecutive blocks rather than a single oversized message that Slack would reject.
 
-When the model's response is empty after stripping the `===LEARN===` and `===REACT===` metadata blocks (for example, a reply that consists of only a reaction emoji directive), the handler skips the Slack post call entirely instead of sending an empty Block Kit payload that Slack drops silently. If a `===REACT===` block was present, the emoji reaction is still applied to the user's message.
+If a `===REACT===` block was present and the model's response is empty after stripping the `===LEARN===` and `===REACT===` metadata blocks (for example, a reply that consists of only a reaction emoji directive), the handler skips the Slack post call entirely instead of sending an empty Block Kit payload that Slack drops silently. The emoji reaction is still applied to the user's message.
 
 ### Knowledge Retrieval
 
 The bot uses a two-stage hierarchical approach to read the markdown knowledge repo:
 
-1. **Load indexes** — always reads `indexes/*.md` (topics, keywords, people, weekly summaries) and source/channel READMEs
-2. **Score sections** — splits each index into sections (by `##` headers), counts keyword matches against the query
-3. **Extract references** — finds markdown links (`](path.md)`) in high-scoring sections
-4. **Path matching** — also matches query keywords against all detail file paths
-5. **Load details** — reads the top 10 highest-scoring detail files
-6. **Build context** — combines indexes + relevant details into the Gemini prompt
-
-This keeps the context window small and focused even as the knowledge repo grows to thousands of files.
+1. **Load indexes**: always reads `indexes/*.md` (topics, keywords, people, weekly summaries) and source/channel READMEs
+2. **Score sections**: splits each index into sections (by `##` headers), counts keyword matches against the query
+3. **Extract references**: finds markdown links (`](path.md)`) in high-scoring sections
+4. **Path matching**: also matches query keywords against all detail file paths
+5. **Load details**: reads the top 10 highest-scoring detail files
+6. **Build context**: combines indexes + relevant details into the Gemini prompt
 
 ---
 
@@ -308,7 +295,7 @@ The plugin starts in the background, so a slow or broken plugin never delays the
 ### Connecting an account
 
 1. The first time someone talks to the bot after the plugin is enabled, the bot answers as usual, then sends them a DM with a **연결하기** button. It asks once per person. Connect prompts only go by DM, never in a channel.
-2. The button opens a form with the plugin's fields (아이디, 비밀번호, and the "기존 접속을 끊어도 됩니다" checkbox). Slack text inputs cannot mask what is typed, so the password field is labelled "비밀번호 (앱 비밀번호 권장)" and the form says the values are stored encrypted and never appear in the chat.
+2. The button opens a form with the plugin's fields (아이디, 비밀번호, and the "기존 접속을 끊어도 됩니다" checkbox). Slack text inputs cannot mask what is typed, so the password field is labeled "비밀번호 (앱 비밀번호 권장)" and the form says the values are stored encrypted and never appear in the chat.
 3. On submit the modal closes, the bot DMs "확인 중", signs in once to check, and DMs the outcome: "연결했습니다: <name>" or the reason. A wrong password is not retried, so the account does not get locked.
 
 Passwords are never typed into the chat, never shown to the model, and never logged. The bot keeps Socket Mode debug logging off, because in debug mode slack-go prints raw payloads; a filter withholds modal submissions even if someone turns it on.
@@ -398,23 +385,18 @@ When users attach files to messages they send to the bot, the system extracts co
 
 ### Response Quality
 
-Bot response quality depends on:
-
-1. **KB content** — more diverse, well-structured markdown documents in the knowledge repo → better answers
-2. **Index quality** — well-organized `indexes/*.md` files with links to detail documents improve retrieval
-3. **Gemini model** — `gemini-4-hydrogen` is recommended; see [Gemini models](https://aistudio.google.com/docs/models) for alternatives
-4. **Thinking level** — responses use low thinking level for fast response times
+1. **Index quality**: well-organized `indexes/*.md` files with links to detail documents improve retrieval
+2. **Gemini model**: `gemini-4-hydrogen` is recommended; see [Gemini models](https://aistudio.google.com/docs/models) for alternatives
+3. **Thinking level**: responses use low thinking level by default for fast response times
 
 ### Rate Limiting
 
-The bot respects Gemini API rate limits:
-
-- **Tier**: Depends on your billing plan (free tier: 60 requests/minute)
+- **Tier**: Gemini API limits depend on your billing plan (free tier: 60 requests/minute)
 - **Handling**: If rate limit is hit, the bot replies with "I'm handling too many requests. Please try again in a moment."
 
 ### Timeout
 
-The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel: "low"` (2048 token budget) for fast response times.
+The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel: "low"` (2048 token budget) by default for fast response times.
 
 ### File Limits
 
@@ -446,7 +428,7 @@ The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel:
 - Event Subscriptions not configured (must have `app_mention`, `message.channels`, `message.im`, `channel_created`)
 
 **Solution:**
-1. Verify `channels:join` scope is added — the bot auto-joins all public channels
+1. Verify `channels:join` scope is added (the bot auto-joins all public channels)
 2. Verify all required event subscriptions are enabled
 3. Ensure `GEMINI_API_KEY` is set in `.env`
 4. Reinstall the app after adding scopes
@@ -456,7 +438,7 @@ The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel:
 **Causes:**
 - `im:read` or `im:write` scopes missing
 - DM history isn't being fetched
-- DM channel is not in the bot's accessible IM list (event came from a DM the bot is not a participant in — these are dropped on purpose)
+- DM channel is not in the bot's accessible IM list (event came from a DM the bot is not a participant in, and such events are dropped on purpose)
 
 **Solution:**
 1. Verify `im:history`, `im:read`, `im:write` scopes are present
@@ -504,18 +486,18 @@ The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel:
 
 ### For Users
 
-1. **Be specific** — "How do I fix the auth bug?" yields better results than "help"
-2. **Use proper terminology** — use domain-specific terms that appear in KB content
-3. **Ask one question at a time** — multiple questions in one message may confuse the bot
-4. **Check sources** — bot always includes which KB documents it used; review them for accuracy
+1. **Be specific**: "How do I fix the auth bug?" yields better results than "help"
+2. **Use proper terminology**: use domain-specific terms that appear in KB content
+3. **Ask one question at a time**: multiple questions in one message may confuse the bot
+4. **Check sources**: the bot includes which KB documents it used; review them for accuracy
 
 ### For KB Maintainers
 
-1. **Keep docs fresh** — old, outdated docs confuse the bot and users
-2. **Use consistent terminology** — if your team says "deployment" and "release" interchangeably, add both as index terms
-3. **Structure docs clearly** — use headers and short paragraphs; bot extracts snippets and they should be self-contained
-4. **Add examples** — bot can cite specific code examples if they're in the KB
-5. **Link related docs** — use cross-references so bot can build broader context
+1. **Keep docs fresh**: outdated docs confuse the bot and users
+2. **Use consistent terminology**: if your team says "deployment" and "release" interchangeably, add both as index terms
+3. **Structure docs clearly**: use headers and short paragraphs; bot extracts snippets and they should be self-contained
+4. **Add examples**: bot can cite specific code examples if they're in the KB
+5. **Link related docs**: use cross-references so bot can build broader context
 
 ---
 
@@ -529,7 +511,7 @@ To use a different Gemini model, set `GEMINI_MODEL` (see the [Gemini models list
 GEMINI_MODEL=gemini-4-hydrogen
 ```
 
-Setting `LLM_ENDPOINT` (see [README.md](../README.md#gemini-ai)) routes the bot through an OpenAI-compatible provider such as OpenRouter instead of native Gemini — use a provider-prefixed `GEMINI_MODEL` (e.g. `google/gemini-4-hydrogen`) in that mode. Google Search grounding is silently disabled whenever `LLM_ENDPOINT` is set.
+Setting `LLM_ENDPOINT` (see [README.md](../README.md#gemini-ai)) routes the bot through an OpenAI-compatible provider such as OpenRouter instead of native Gemini. Use a provider-prefixed `GEMINI_MODEL` (e.g. `google/gemini-4-hydrogen`) in that mode. Google Search grounding is disabled whenever `LLM_ENDPOINT` is set.
 
 ### Disable the Bot
 
@@ -545,23 +527,4 @@ The bot will not respond to messages, but full KB search is still available via 
 
 ## Architecture Details
 
-The bot handler (`internal/bot/handler.go`):
-
-1. **Event routing** — receives Slack events and routes to appropriate handler
-2. **Message parsing** — extracts text and attached files
-3. **KB context** — calls `kbrepo.Reader.BuildContext(query)` to load relevant markdown context
-4. **Gemini integration** — builds prompt with Korean system prompt, calls Gemini API
-5. **Reply posting** — posts response directly to the thread or DM
-
-The extractor (`internal/extractor/`) processes file attachments:
-
-1. **PDF extraction** — uses pure-Go PDF parser
-2. **Image description** — sends to Gemini vision API
-3. **Office parsing** — XML extraction from DOCX/XLSX/PPTX
-4. **URL extraction** — uses readability algorithm
-
----
-
-## Support & Feedback
-
-For issues or feature requests, check the main xylolabs-kb documentation at `/docs/architecture.md` or open an issue in the repository.
+The bot handler is `internal/bot/handler.go`; it calls `kbrepo.Reader.BuildContext(query)` to load relevant markdown context. File attachments are processed in `internal/extractor/`.

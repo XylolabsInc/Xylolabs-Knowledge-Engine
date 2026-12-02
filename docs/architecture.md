@@ -1,4 +1,4 @@
-# Architecture — xylolabs-kb
+# Architecture: xylolabs-kb
 
 ## Component Diagram
 
@@ -42,47 +42,47 @@
 
 ## Component Descriptions
 
-### `internal/kb` — Domain layer
+### `internal/kb`: Domain layer
 
-The core of the system. Contains:
+Contains:
 
-- **`types.go`** — all domain types (`Document`, `Attachment`, `SearchResult`, `SearchQuery`, `SyncState`, `Stats`) and the two key interfaces (`Storage`, `Connector`)
+- **`types.go`**: domain types such as `Document`, `Attachment`, `SearchResult`, `SearchQuery`, `SyncState` and `Stats`, plus the two interfaces (`Storage`, `Connector`)
 
-This package has no dependencies on any other internal package. Every other package imports `kb` for its types. This is the single source of truth for the data model.
+This package has no dependencies on any other internal package.
 
-### `internal/storage` — Persistence layer
+### `internal/storage`: Persistence layer
 
 Implements `kb.Storage` using SQLite + FTS5.
 
 Responsibilities:
 - Schema creation and migration on startup
-- `UpsertDocument` — inserts or replaces a document and updates the FTS5 virtual table atomically in a transaction
-- `Search` — queries the `documents_fts` FTS5 table, joins with `documents` for full fields, returns BM25-ranked results with snippets
-- `GetSyncState` / `SetSyncState` — cursor persistence for incremental sync
-- `UpsertAttachment` / `GetAttachments` — attachment record management
-- `GetStats` — aggregate counts via SQL aggregation
+- `UpsertDocument`: inserts or replaces a document and updates the FTS5 virtual table atomically
+- `Search`: queries the `documents_fts` FTS5 table, joins with `documents` for full fields, returns BM25-ranked results with snippets
+- `GetSyncState` / `SetSyncState`: cursor persistence for incremental sync
+- `UpsertAttachment` / `GetAttachments`: attachment record management
+- `GetStats`: aggregate counts via SQL aggregation
 
 Uses `modernc.org/sqlite` (pure Go, no CGO). The database file path is configured via `DB_PATH`.
 
-### `internal/slack` — Slack connector
+### `internal/slack`: Slack connector
 
 Implements `kb.Connector` for Slack.
 
-Two operational modes run concurrently:
+Two modes run concurrently:
 
-1. **Socket Mode listener** (`Start`) — opens a WebSocket connection to Slack's Socket Mode API. Receives real-time events (`message`, `app_mention`, `channel_created`) and ingests them immediately as `Document` values via `storage.UpsertDocument`.
+1. **Socket Mode listener** (`Start`): opens a WebSocket connection to Slack's Socket Mode API. Receives real-time events (`message`, `app_mention`, `channel_created`) and ingests messages as `Document` values via `storage.UpsertDocument`.
 
-2. **Periodic full sync** (`Sync`) — called by the Worker scheduler at `SLACK_SYNC_INTERVAL`. Uses `conversations.history` and `conversations.replies` to fetch messages the bot may have missed (e.g., posted while the process was down). Respects the `SyncState` cursor (a Slack timestamp string) to fetch only new messages.
+2. **Periodic full sync** (`Sync`): called by the Worker scheduler at `SLACK_SYNC_INTERVAL`. Uses `conversations.history` and `conversations.replies` to fetch messages the bot may have missed (e.g., posted while the process was down). Respects the `SyncState` cursor (a Slack timestamp string) to fetch only new messages.
 
-**Auto-join channels:** During each sync, the connector automatically joins all public channels the bot is not a member of. It also listens for `channel_created` events and auto-joins newly created public channels in real-time.
+**Auto-join channels:** During each sync, the connector joins all public channels the bot is not a member of. It also listens for `channel_created` events and auto-joins newly created public channels in real-time.
 
-**DM event filtering:** Slack can deliver `message.im` events for DM channels the bot is not a participant in. Replying to those returns `channel_not_found` and looks to the user like the bot died. The connector keeps two in-memory caches — `accessibleIMs` (positive, populated from `conversations.list?types=im` at startup and every 10 minutes) and `deniedIMs` (negative, 1-hour TTL) — and checks them in `imAccessible()` before routing a DM event to the bot handler. On cache miss it falls back to a single `conversations.info` call and caches the verdict. Events from unreachable DMs are dropped before any Gemini round-trip.
+**DM event filtering:** Slack can deliver `message.im` events for DM channels the bot is not a participant in. Replying to those returns `channel_not_found` and the user sees no reply. The connector keeps two in-memory caches, `accessibleIMs` (positive, populated from `conversations.list?types=im` at startup and every 10 minutes) and `deniedIMs` (negative, 1-hour TTL), and checks them in `imAccessible()` before routing a DM event to the bot handler. On cache miss it falls back to a single `conversations.info` call and caches the verdict. Events from unreachable DMs are dropped before any Gemini round-trip.
 
 Message threading: reply documents set `ParentID` to the root message's internal document ID.
 
-### `internal/google` — Google Workspace connector
+### `internal/google`: Google Workspace connector
 
-Implements `kb.Connector` for Google Workspace. Polling-only (no push channel in this implementation).
+Implements `kb.Connector` for Google Workspace. Polling-only (no push channel).
 
 `Sync()` performs:
 1. Lists files in configured Drive folders (or all accessible files) using the Drive Changes API with a page token stored as the `SyncState` cursor
@@ -94,49 +94,48 @@ Implements `kb.Connector` for Google Workspace. Polling-only (no push channel in
 
 Auth auto-detects credential type from the JSON file: service account keys use JWT, OAuth2 credentials use token-based flow with cached tokens.
 
-### `internal/notion` — Notion connector
+### `internal/notion`: Notion connector
 
 Implements `kb.Connector` for Notion. Polling-only.
 
 `Sync()` performs:
-1. Starting from each root page in `NOTION_ROOT_PAGES`, recursively walks the page tree via the Notion Search API (filtered by `last_edited_time > lastSyncAt`)
+1. Starting from each root page in `NOTION_ROOT_PAGES`, recursively walks the page tree
 2. Fetches block content for each page and concatenates block text into `Document.Content`
-3. Database pages are treated as individual documents with their properties serialized into `Metadata`
-4. Sets `ParentID` for sub-pages to preserve hierarchy
+3. Database pages are treated as individual documents
 
-### `internal/attachment` — Attachment manager
+### `internal/attachment`: Attachment manager
 
 Downloads files from authenticated source URLs and stores them locally under `ATTACHMENT_PATH/{source}/{documentID}/{filename}`.
 
 Handles:
 - Authorization headers (Slack requires `Authorization: Bearer <token>`, Google requires OAuth token)
 - Deduplication: checks if `Attachment.LocalPath` already exists before re-downloading
-- MIME type validation
+- MIME type detection when the source provides none
 - File size accounting for stats
 
-### `internal/worker` — Background scheduler
+### `internal/worker`: Background scheduler
 
 Runs a ticker per enabled connector. At each interval:
 1. Calls `connector.Sync()`
-2. Logs success or error (with backoff tracking for repeated failures)
+2. Logs success or error and keeps an error count per job
 3. Updates `SyncState` on success
 
 Worker goroutines respect the `done` channel for graceful shutdown.
 
-### `internal/api` — HTTP REST API
+### `internal/api`: HTTP REST API
 
 Thin HTTP layer using the Go standard library (`net/http`). Reads directly from `kb.Storage`.
 
 Routes:
-- `GET /health` — liveness probe
-- `GET /api/v1/search` — full-text search with filter parameters
-- `GET /api/v1/documents` — list documents with source/since/limit/offset/order filters (used by kb-gen, which passes `order=asc` so incremental runs drain oldest-first)
-- `GET /api/v1/documents/{id}` — single document fetch
-- `GET /api/v1/stats` — `GetStats` result
-- `GET /api/v1/sources` — scheduler status + sync state for all sources
-- `POST /api/v1/sync/{source}` — triggers immediate `Sync()` call on the named connector
+- `GET /health`: liveness probe
+- `GET /api/v1/search`: full-text search with filter parameters
+- `GET /api/v1/documents`: list documents with source/since/limit/offset/order filters (used by kb-gen, which passes `order=asc` so incremental runs drain oldest-first)
+- `GET /api/v1/documents/{id}`: single document fetch
+- `GET /api/v1/stats`: `GetStats` result
+- `GET /api/v1/sources`: scheduler status + sync state for all sources
+- `POST /api/v1/sync/{source}`: triggers immediate `Sync()` call on the named connector
 
-### `internal/bot` — Slack bot handler
+### `internal/bot`: Slack bot handler
 
 Implements Slack bot response logic (requires `GEMINI_API_KEY` and `KB_REPO_DIR`).
 
@@ -149,33 +148,32 @@ Responsibilities:
 - Execute tool calls (Google Drive write, Notion write) in a multi-turn loop (up to six rounds, with a forced no-tools final call when the model is still tool-calling at the limit)
 - Post replies to Slack threads or DMs
 - Default response language is Korean (switches to English if user writes in English)
-- Handle rate limiting and errors gracefully
 
 Additional behaviors:
-- **Function calling (tool use)**: supports the full `internal/tools` registry (47 tools spanning Google Drive / Docs / Sheets / Slides / Calendar / Tasks / Gmail, Notion, scheduled jobs, URL screenshots, knowledge-base search, and cross-channel `send_message`). Uses Gemini's native function calling API with explicit `toolConfig` (mode: AUTO).
-- **Tool iteration fallback**: if the loop exits with the last `genResp` still containing `function_calls` (the model never produced text within the budget), the handler issues one more `gemini.Generate` call with `Tools = nil` to force a final text response. Without this guard the bot would post an empty Block Kit message — which Slack drops silently and looks like silence to the user.
-- **Empty-response guard**: if the response text is empty after `===SKIP===` / `===LEARN===` / `===REACT===` stripping, the handler skips `PostReply` entirely (so Slack never receives an empty message) but still emits the requested emoji reaction. A warning is logged so the case stays visible in operations.
+- **Function calling (tool use)**: supports the `internal/tools` registry (47 tools spanning Google Drive / Docs / Sheets / Slides / Calendar / Tasks / Gmail, Notion, scheduled jobs, URL screenshots, knowledge-base search, and cross-channel `send_message`). Uses Gemini's native function calling API with explicit `toolConfig` (mode: AUTO).
+- **Tool iteration fallback**: if the loop exits with the last `genResp` still containing `function_calls` (the model never produced text within the budget), the handler issues one more `gemini.Generate` call with `Tools = nil` to force a final text response. Without this guard the bot would post an empty Block Kit message, which Slack drops silently and looks like silence to the user.
+- **Empty-response guard**: if the response text is empty after `===SKIP===` / `===LEARN===` / `===REACT===` stripping and a reaction was requested, the handler skips `PostReply` entirely (so Slack never receives an empty message) but still emits the reaction.
 - **Thread tracking**: the bot maintains a dual cache (positive cache for tracked threads, 5-minute negative cache for non-bot threads) to enable thread continuation without @mentions
-- **Multi-turn context**: up to 20 prior thread messages are fetched and included as conversation history for continuity
+- **Multi-turn context**: up to 20 prior thread messages are fetched and included as conversation history
 - **LEARN blocks**: when users share factual information, the bot extracts `===LEARN:===...===ENDLEARN===` blocks from Gemini responses and saves them to the KB repo via `kbReader.SaveFact()`
-- **Slack mrkdwn conversion**: `**bold** → *bold*`, `[text](url) → <url|text>`, `## Header → *Header*`. Uses Block Kit with explicit mrkdwn type for reliable rendering
+- **Slack mrkdwn conversion**: `**bold** → *bold*`, `[text](url) → <url|text>`, `## Header → *Header*`. Uses Block Kit with explicit mrkdwn type
 - **Reply length**: capped at 10,000 characters overall, then split into 3,000-character Slack Block Kit sections at paragraph or line boundaries
-- **Identity**: identifies as "Xylolabs Knowledge Engine"; never discloses backend models or internal tool names
+- **Identity**: the system prompt tells the model to identify as "Xylolabs Knowledge Engine" and not to disclose backend models or internal tool names
 
-The bot only activates when `GEMINI_API_KEY` is set. If not configured, Slack ingestion still works normally.
+The bot only activates when `GEMINI_API_KEY` is set. If not configured, Slack ingestion still works.
 
-### `internal/tools` — Tool executor for write operations
+### `internal/tools`: Tool executor for write operations
 
 Manages Google Drive and Notion write operations, invoked by the bot via Gemini function calling.
 
 Components:
-- **`executor.go`** — tool registry and dispatcher. Holds function declarations for all 47 tools, dispatches calls by name, manages file attachments from Slack messages
-- **`google_writer.go`** — Google Drive write operations using the Drive API v3. `CreateDoc()`, `CreateFolder()`, `UploadFile()`, `DeleteFile()`, `RenameFile()`, `UpdateDocContent()`. Default folder: shared drive root
-- **`notion_writer.go`** — Notion write operations via REST API. `CreatePage()` creates pages with title + content blocks; `AppendToPage()` adds content to existing pages. Supports heading, list, and paragraph block types with Notion's 2000-char rich_text limit
+- **`executor.go`**: tool registry and dispatcher. Holds function declarations for all 47 tools, dispatches calls by name, manages file attachments from Slack messages
+- **`google_writer.go`**: Google Drive write operations using the Drive API v3. `CreateDoc()`, `CreateFolder()`, `UploadFile()`, `DeleteFile()`, `RenameFile()`, `UpdateDocContent()`. Default folder: shared drive root
+- **`notion_writer.go`**: Notion write operations via REST API. `CreatePage()` creates pages with title + content blocks; `AppendToPage()` adds content to existing pages. Supports heading, list, and paragraph block types with Notion's 2000-char rich_text limit
 
 The executor is wired to the bot handler in `main.go` after all connectors are initialized. It requires the Google Drive service (from the Google connector) and/or the Notion API key.
 
-### `internal/kbrepo` — Markdown KB repo reader
+### `internal/kbrepo`: Markdown KB repo reader
 
 Provides hierarchical access to the markdown-based knowledge repository using a two-stage approach:
 
@@ -185,7 +183,7 @@ Provides hierarchical access to the markdown-based knowledge repository using a 
 How `BuildContext(query)` works:
 1. Runs `git pull --rebase` (rate-limited to once per 30 seconds)
 2. Loads all index files
-3. Expands the query into weighted terms — whitespace tokens and synonyms at full weight, plus Hangul 2–4 character fragments of those tokens at reduced weight
+3. Expands the query into weighted terms: whitespace tokens and synonyms at full weight, plus Hangul 2–4 character fragments of those tokens at reduced weight
 4. Splits each index into sections (by `##` headers) and scores sections by IDF-weighted term matches, with a heading boost
 5. Extracts markdown links (`](path.md)`) from high-scoring sections and credits the linked detail files
 6. Also scores every detail file directly, by both its path and its body
@@ -198,47 +196,44 @@ Detail bodies are cached (lowercased, in memory) for the same 30 seconds as the
 index cache and invalidated on a successful `git pull`.
 
 > **Why the detail layer gets a reserved share.** The index layer is always
-> included and grows with every channel added — 44 channel READMEs put it past
+> included and grows with every channel added: 44 channel READMEs put it past
 > 200 KB on its own. Rendering indexes first and cutting the tail to fit a
 > budget therefore discards the whole detail layer, which is the part selected
-> because it answers this particular question. The reader now sizes the detail
+> because it answers this particular question. The reader sizes the detail
 > layer first and gives the index layer what remains; `internal/bot` keeps its
 > own cap only as a backstop, at or above the reader's budget.
 
-This keeps context small and focused even as the knowledge repo grows — the bot never loads the entire repo.
-
-> **Why bodies are scored, not just paths.** The index layer only ever links a
+> **Why bodies are scored.** The index layer only ever links a
 > small slice of the repo, so scoring index sections and file paths alone leaves
-> any fact that lives in the body of an unlinked document unreachable — no
+> any fact that lives in the body of an unlinked document unreachable, no
 > matter how exactly the query names it. Korean fragment matching is the other
 > half: Korean glues particles onto nouns and compounds nouns without spaces, so
 > a query eojeol ("대표전화번호가") shares no whole token with the text that
 > answers it ("대표번호를").
 
-### `internal/gemini` — Gemini API client
+### `internal/gemini`: Gemini API client
 
 Wraps the Google Gemini API for two use cases:
 
-1. **Text generation** — for bot responses
+1. **Text generation**: for bot responses
    - Takes a prompt with KB context + user question
    - Calls Gemini with configurable thinking budget (none/low/medium/high)
    - Buffers complete response including thinking output
 
-2. **Vision** — for image and PDF description
+2. **Vision**: for image and PDF description
    - Accepts image bytes or PDF file path
    - Calls Gemini vision API
    - Returns text description of content
 
 Handles:
-- API key management
 - Rate limiting (respects 429 responses)
 - Timeout handling (120-second default, configurable via SetTimeout)
 - Error wrapping with context
 - Google Search / Function Calling mutual exclusion (Gemini API does not allow combining them in the same request; function calling takes priority)
 
-### `internal/extractor` — Content extraction
+### `internal/extractor`: Content extraction
 
-Extracts text from various file formats during ingestion.
+Extracts text from files during ingestion.
 
 Supported formats:
 
@@ -257,7 +252,7 @@ Extracted content is:
 - Indexed into FTS5 for full-text search
 - Stored with source attribution (e.g., "PDF: filename.pdf")
 
-### `cmd/xylolabs-kb` — Entry point
+### `cmd/xylolabs-kb`: Entry point
 
 `main.go` responsibilities:
 1. Read all environment variables
@@ -270,7 +265,7 @@ Extracted content is:
 8. Block on SIGINT/SIGTERM
 9. On signal: close `done`, call `connector.Stop()` on each, close storage
 
-### `cmd/kb-gen` — KB generation tool
+### `cmd/kb-gen`: KB generation tool
 
 Standalone CLI tool that uses Gemini to transform raw documents into structured markdown for the knowledge base repository.
 
@@ -285,7 +280,7 @@ Responsibilities:
 
 Configurable via CLI flags or environment variables (`KB_GEN_MODEL`, `KB_GEN_THINKING`, `KB_GEN_API_KEY`).
 
-### `scripts/` — Deployment and KB generation scripts
+### `scripts/`: Deployment and KB generation scripts
 
 | Script | Purpose |
 |--------|---------|
@@ -574,7 +569,7 @@ CREATE TABLE IF NOT EXISTS sync_state (
 
 ### Incremental sync
 
-All connectors use cursor-based incremental sync to avoid re-processing already-indexed content:
+All connectors use cursor-based incremental sync:
 
 | Source | Cursor type | How used |
 |--------|------------|----------|
@@ -598,7 +593,7 @@ A full re-index can be triggered by clearing the `sync_state` row for a source (
 
 ### Connector errors
 
-Sync errors are logged at `ERROR` level but do not crash the service. The worker scheduler continues to fire on the next interval. This ensures a transient API outage does not require a process restart.
+Sync errors are logged at `ERROR` level but do not crash the service. The worker scheduler continues to fire on the next interval, so a transient API outage does not require a process restart.
 
 ```go
 if err := connector.Sync(); err != nil {
@@ -631,6 +626,6 @@ Each connector maintains its own rate limiter:
 | Google Drive/Docs/Sheets | 100 req/100s per user | Token bucket, respects `429` retry-after |
 | Notion | 3 req/sec | Token bucket |
 
-On `429 Too Many Requests`, the connector reads the `Retry-After` header and pauses accordingly before retrying.
+On `429 Too Many Requests`, the connector reads the `Retry-After` header and waits that long before retrying.
 
 Attachment downloads are rate-limited separately from API calls at 5 concurrent downloads per source.
