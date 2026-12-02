@@ -29,9 +29,9 @@ MCP only; logs are JSON lines on stderr (the bot copies them into its own log).
 | `DAOUOFFICE_DATA_DIR` | `plugins/daouoffice/data` | `daouoffice.db` and `files/<owner>/{photos,receipts,quotes,out}` |
 | `DAOUOFFICE_CONFIG` | unset → empty rules | Company rules JSON. Unset starts the server, but DaouOffice tools refuse without `baseUrl`. A path that does not exist or does not parse stops the server |
 | `DAOUOFFICE_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
-| `DAOUOFFICE_MAX_CONTEXTS` | `2` | DaouOffice pages open at once (each roughly 150–300 MB) |
+| `DAOUOFFICE_MAX_CONTEXTS` | `2` | DaouOffice pages open at once (each roughly 150 to 300 MB) |
 | `DAOUOFFICE_MAX_PARKED` | `6` | Idle logged-in contexts kept without a page, so their sessions are not stranded |
-| `DAOUOFFICE_QUOTE_ALLOW_PRIVATE` | unset | Tests only. `1` lets `capture_quote` open loopback and private addresses. Otherwise captures refuse non-public hosts, checked by DNS for every request of the capture context, redirects included: cloud metadata, RFC 1918, CGNAT and Tailscale, link-local, `*.local`, `*.internal` |
+| `DAOUOFFICE_QUOTE_ALLOW_PRIVATE` | unset | Tests only. `1` lets `capture_quote` open loopback and private addresses. Otherwise captures refuse non-public hosts, and names that resolve to one, on every request of the capture context, redirects included: cloud metadata, RFC 1918, CGNAT and Tailscale, link-local, `*.local`, `*.internal` |
 
 ## Company config
 

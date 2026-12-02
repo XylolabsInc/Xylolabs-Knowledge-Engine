@@ -709,7 +709,7 @@ The file ID stored in the bot's database no longer exists in Drive (it was delet
 
 The `documents.readonly` scope is not in the domain-wide delegation scope list, or the OAuth2 credentials do not include it. Return to step 2.3 Part 4 or step 2.4 Part 1 and add the scope. For OAuth2 you will also need to re-run the consent flow after adding the scope.
 
-**OAuth2 consent screen shows "This app isn't verified"**
+**OAuth2 consent screen shows `This app isn't verified`**
 
 For External user type apps, Google shows a warning screen. Click **Advanced** (small link at the bottom), then **Go to Xylolabs KB Bot (unsafe)**. For internal use you can safely proceed. To remove the warning permanently, you would need to go through Google's app verification process, which is only needed for public-facing applications.
 
@@ -744,9 +744,9 @@ Notion integrations are **internal** (private to your workspace) and use a singl
    - **Associated workspace**: Click the dropdown and select the Notion workspace you want to index. If you manage multiple workspaces, make sure this is the correct one.
 
 4. Under **Capabilities**, select:
-   - **Read content**: checked (required to read page content)
-   - **Read comments**: checked (optional)
-   - **Read user information including email addresses**: checked (optional; include for author attribution)
+   - **Read content** (required to read page content)
+   - **Read comments** (optional)
+   - **Read user information including email addresses** (optional; include for author attribution)
    - **Insert content**: leave unchecked (the connector only reads, never writes)
    - **Update content**: leave unchecked
    - **No user information** / **No email addresses**: leave unchecked if you want author info
@@ -1004,7 +1004,7 @@ The Notion API has a rate limit of approximately 3 requests per second per integ
 
 5. Click **Save Changes** at the bottom of the page.
 
-> **Security note:** The bot token is equivalent to a password. Anyone with this token can act as your bot. Never commit it to version control, share it in chat, or include it in client-side code.
+The bot token is equivalent to a password. Anyone with this token can act as your bot. Never commit it to version control, share it in chat, or include it in client-side code.
 
 ---
 
@@ -1134,7 +1134,7 @@ The **MESSAGE CONTENT INTENT** is not enabled. Go to [discord.com/developers/app
 
 **"Missing Access" or "Missing Permissions" errors in logs**
 
-The bot does not have the required channel permissions. Either the server-level permissions granted during the OAuth2 invite are insufficient, or a channel has overrides that block the bot. In Discord, go to the channel settings → **Permissions** and ensure the bot's role has **View Channel** and **Read Message History** checked.
+The bot does not have the required channel permissions. Either the server-level permissions granted during the OAuth2 invite are insufficient, or a channel has overrides that block the bot. In Discord, go to the channel settings → **Permissions** and ensure the bot's role allows **View Channel** and **Read Message History**.
 
 **Messages not being backfilled / only new messages are indexed**
 

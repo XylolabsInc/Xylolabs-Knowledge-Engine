@@ -134,7 +134,7 @@ The **Slack bot is the main interface**. @mention it in any channel or send it a
 
 All configuration is via environment variables. Copy `.env.example` to `.env`.
 
-> **Note:** Connectors are auto-enabled based on credential presence: there are no explicit `*_ENABLED` flags.
+Connectors are auto-enabled based on credential presence: there are no explicit `*_ENABLED` flags.
 
 ### General
 
@@ -173,7 +173,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env`.
 
 Slack is auto-enabled when both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are set.
 
-> **Note:** `.env.example` sets `SLACK_SYNC_INTERVAL=60s` for faster iteration during development; the code default is `5m`.
+`.env.example` sets `SLACK_SYNC_INTERVAL=60s` for faster iteration during development; the code default is `5m`.
 
 ### Discord
 
@@ -185,7 +185,7 @@ Slack is auto-enabled when both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are set.
 
 Discord is auto-enabled when both `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID` are set.
 
-> **Note:** The **MESSAGE_CONTENT** privileged gateway intent must be enabled in the [Discord Developer Portal](https://discord.com/developers/applications) for the bot to read message text.
+The **MESSAGE_CONTENT** privileged gateway intent must be enabled in the [Discord Developer Portal](https://discord.com/developers/applications) for the bot to read message text.
 
 ### Google Workspace
 
@@ -809,7 +809,7 @@ Log rotation is configured with the `json-file` driver (max-size 50m, max-file 5
 
 The service exposes port `8080` by default.
 
-> **Note:** The Dockerfile builds for `linux/amd64`. For ARM64 deployments (e.g., AWS Graviton instances), use `scripts/deploy.sh`, which builds for `linux/arm64`.
+The Dockerfile builds for `linux/amd64`. For ARM64 deployments (e.g., AWS Graviton instances), use `scripts/deploy.sh`, which builds for `linux/arm64`.
 
 ## Development
 
