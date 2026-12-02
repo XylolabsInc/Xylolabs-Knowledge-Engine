@@ -216,7 +216,7 @@ To receive DMs, enable the **Messages Tab** in your Slack app:
 cp .env.example .env
 ```
 
-Edit `.env` and fill in the values you collected in steps 2–4:
+Edit `.env` and fill in the values you collected in steps 2 to 4:
 
 ```env
 # General

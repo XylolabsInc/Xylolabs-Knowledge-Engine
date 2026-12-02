@@ -183,7 +183,7 @@ Provides hierarchical access to the markdown-based knowledge repository using a 
 How `BuildContext(query)` works:
 1. Runs `git pull --rebase` (rate-limited to once per 30 seconds)
 2. Loads all index files
-3. Expands the query into weighted terms: whitespace tokens and synonyms at full weight, plus Hangul 2–4 character fragments of those tokens at reduced weight
+3. Expands the query into weighted terms: whitespace tokens and synonyms at full weight, plus Hangul fragments (2 to 4 characters) of those tokens at reduced weight
 4. Splits each index into sections (by `##` headers) and scores sections by IDF-weighted term matches, with a heading boost
 5. Extracts markdown links (`](path.md)`) from high-scoring sections and credits the linked detail files
 6. Also scores every detail file directly, by both its path and its body
