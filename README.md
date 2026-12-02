@@ -1,14 +1,12 @@
 <div align="center">
 
-# 🧠 Xylolabs Knowledge Engine
-
-**Unified Knowledge Base Engine for Slack, Discord, Google Workspace & Notion**
+# Xylolabs Knowledge Engine
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
 [![Build](https://img.shields.io/badge/Build-Passing-brightgreen?style=for-the-badge)](.)
 
-*An always-on service that continuously ingests, indexes, and unifies organizational knowledge from Slack messages, Discord messages, Google Workspace documents, and Notion pages into a single searchable knowledge base — with AI-powered chat bots for Slack and Discord that answer questions grounded in your organization's data.*
+An always-on service that ingests Slack messages, Discord messages, Google Workspace documents, and Notion pages into a single searchable knowledge base, with chat bots for Slack and Discord that answer questions grounded in your organization's data.
 
 ---
 
@@ -16,25 +14,24 @@
 
 ## Features
 
-- **Multi-platform bot interface** — @mention or DM the bot in Slack or Discord to ask questions, create documents, manage spreadsheets, build presentations, and organize files — all through natural conversation
-- **Unified ingestion** — pulls content from Slack (messages, threads, files), Google Workspace (Docs, Sheets, Slides, Calendar, Drive files), and Notion (pages, databases) into one store
-- **Full-text search** — SQLite FTS5 index with relevance scoring and snippet extraction across all sources
-- **Markdown knowledge repo** — curated knowledge stored as structured markdown in a Git repository; the bot reads indexes hierarchically and fetches only relevant detail files
-- **Incremental sync** — cursor-based sync state tracking per source; only fetches new or updated content on each pass
-- **Real-time Slack events** — Socket Mode listener for immediate ingestion of new messages without polling
-- **Real-time Discord events** — Discord gateway listener for immediate ingestion of new messages
-- **Auto-join channels** — bot automatically joins all public channels and newly created channels
-- **AI-powered bot** — @mention or DM the bot in Slack or Discord; answers are grounded in the markdown knowledge repo via Gemini AI with function calling support for Google Drive and Notion write operations. Responds in the user's language (English by default)
-- **Google Calendar sync** — indexes calendar events (past 90 days to next 90 days) with attendees, location, and description
-- **File content extraction** — automatically extracts text from PDFs, images (via Gemini vision), Office documents (DOCX/XLSX/PPTX), and web links during ingestion
-- **Multi-modal understanding** — images and PDFs attached to Slack messages or Google Drive are processed with AI for text extraction and description
-- **Attachment management** — downloads and locally stores file attachments with MIME type tracking and size accounting
-- **Structured metadata** — preserves author, channel/workspace, parent threading, content type, and timestamps for every document
-- **REST API** — HTTP endpoints for search, document retrieval, sync status, and statistics
-- **Graceful shutdown** — SIGINT/SIGTERM handling ensures in-flight syncs complete cleanly
-- **Zero CGO dependency** — uses `modernc.org/sqlite` (pure Go) for easy cross-compilation
-- **Configurable via environment** — all settings driven by environment variables; no config files required
-- **Docker-ready** — multi-stage Dockerfile with non-root user and health check
+- **Multi-platform bot interface**: @mention or DM the bot in Slack or Discord to ask questions, create documents, manage spreadsheets, build presentations, and organize files
+- **Unified ingestion**: pulls content from Slack (messages, threads, files), Google Workspace (Docs, Sheets, Slides, Calendar, Drive files), and Notion (pages, databases) into one store
+- **Full-text search**: SQLite FTS5 index with relevance scoring and snippet extraction across all sources
+- **Markdown knowledge repo**: curated knowledge stored as structured markdown in a Git repository; the bot reads indexes hierarchically and fetches only relevant detail files
+- **Incremental sync**: cursor-based sync state tracking per source; Slack, Discord, and Google Drive fetch only new or updated content after the first pass
+- **Real-time Slack events**: Socket Mode listener for immediate ingestion of new messages without polling
+- **Real-time Discord events**: Discord gateway listener for immediate ingestion of new messages
+- **Auto-join channels**: the bot joins all public channels and newly created channels
+- **Gemini-backed bot**: answers are grounded in the markdown knowledge repo, with function calling support for Google Drive and Notion write operations. Responds in the user's language (English by default)
+- **Google Calendar sync**: indexes calendar events (past 90 days to next 90 days) with attendees, location, and description
+- **File content extraction**: extracts text from PDFs, images (via Gemini vision), Office documents (DOCX/XLSX/PPTX), and web links during ingestion
+- **Attachment management**: records file attachment metadata with MIME type tracking and size accounting
+- **Structured metadata**: preserves author, channel/workspace, parent threading, content type, and timestamps
+- **REST API**: HTTP endpoints for search, document retrieval, sync status, and statistics
+- **Graceful shutdown**: on SIGINT/SIGTERM each shutdown step runs under a time limit, and a sync still running is cut off
+- **Zero CGO dependency**: uses `modernc.org/sqlite` (pure Go) for cross-compilation
+- **Configurable via environment**: all settings driven by environment variables; no config files required
+- **Docker-ready**: multi-stage Dockerfile with non-root user and health check
 
 ## Architecture
 
@@ -44,11 +41,11 @@
 
 **Data flow:**
 
-1. Each connector runs on its own goroutine — Slack via Socket Mode (push), Google and Notion via periodic polling
+1. Each connector runs on its own goroutine: Slack via Socket Mode (push), Google and Notion via periodic polling
 2. Connectors emit `Document` values (with optional `Attachment` slices) to the KB engine
 3. The engine calls `Storage.UpsertDocument` which writes to SQLite (temporary raw storage)
 4. A separate KB generation process (`kb-gen`) curates raw documents into structured markdown and pushes to a Git knowledge repo
-5. The Slack bot reads the markdown knowledge repo hierarchically — loading indexes first, then only relevant detail files matching the query
+5. The Slack bot reads the markdown knowledge repo hierarchically, loading indexes first, then only relevant detail files matching the query
 6. The REST API layer reads directly from `Storage` for raw document search
 
 ## Quickstart for Agents
@@ -87,8 +84,8 @@ Read docs/datasource-setup-guide.md for detailed credential setup per provider.
 | Requirement | Version |
 |-------------|---------|
 | Go | 1.26+ |
-| SQLite (via `modernc.org/sqlite`) | bundled — no system install needed |
-| Docker & Docker Compose | optional, for containerised deployment |
+| SQLite (via `modernc.org/sqlite`) | bundled, no system install needed |
+| Docker & Docker Compose | optional, for containerized deployment |
 
 ### 1. Clone & Configure
 
@@ -101,7 +98,7 @@ cp .env.example .env
 
 ### 2. Add Credentials
 
-Open `.env` and fill in the credentials for the connectors you want to enable. Connectors auto-enable when credentials are present — no flags needed.
+Open `.env` and fill in the credentials for the connectors you want to enable. Connectors auto-enable when credentials are present (no flags needed).
 
 | Connector | Required Credentials | Setup Guide |
 |-----------|---------------------|-------------|
@@ -131,15 +128,13 @@ curl http://localhost:8080/health
 
 ### 5. Talk to the Bot
 
-The **Slack bot is the main interface**. @mention it in any channel or send a DM to start asking questions about your organization's knowledge.
-
-> **First-time Google OAuth:** On first run, the service prints an authorization URL to stdout. Open it in a browser, grant access, and the token is cached for future runs.
+The **Slack bot is the main interface**. @mention it in any channel or send it a DM to ask questions about your organization's knowledge.
 
 ## Configuration
 
-All configuration is via environment variables. Copy `.env.example` to `.env` to get started.
+All configuration is via environment variables. Copy `.env.example` to `.env`.
 
-> **Note:** Connectors are auto-enabled based on credential presence — there are no explicit `*_ENABLED` flags. See each connector section below for details.
+> **Note:** Connectors are auto-enabled based on credential presence: there are no explicit `*_ENABLED` flags.
 
 ### General
 
@@ -148,10 +143,10 @@ All configuration is via environment variables. Copy `.env.example` to `.env` to
 | `LOG_LEVEL` | Log verbosity: `debug`, `info`, `warn`, `error` | `info` |
 | `DB_PATH` | Path to the SQLite database file | `xylolabs-kb.db` |
 | `ATTACHMENT_PATH` | Directory for downloaded attachment files | `attachments` |
-| `KB_REPO_DIR` | Path to the markdown knowledge base Git repository | — |
+| `KB_REPO_DIR` | Path to the markdown knowledge base Git repository | none |
 | `LANGUAGE` | Language the bot answers in, and the language of its built-in messages (e.g. `ko`, `en`) | `en` |
-| `TIMEZONE` | IANA timezone used for date handling in bot replies | — |
-| `SYSTEM_PROMPT_FILE` | Path to a file overriding the built-in bot system prompt | — (built-in) |
+| `TIMEZONE` | IANA timezone used for date handling in bot replies | none |
+| `SYSTEM_PROMPT_FILE` | Path to a file overriding the built-in bot system prompt | none (built-in) |
 
 ### API Server
 
@@ -164,28 +159,28 @@ All configuration is via environment variables. Copy `.env.example` to `.env` to
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `GOOGLE_IMPERSONATE_EMAIL` | Workspace user to impersonate via domain-wide delegation | — |
-| `GOOGLE_DEFAULT_CALENDAR_ID` | Calendar the bot reads and writes events against | — |
+| `GOOGLE_IMPERSONATE_EMAIL` | Workspace user to impersonate via domain-wide delegation | none |
+| `GOOGLE_DEFAULT_CALENDAR_ID` | Calendar the bot reads and writes events against | none |
 
 ### Slack
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `SLACK_BOT_TOKEN` | Bot User OAuth Token (`xoxb-...`) | — |
-| `SLACK_APP_TOKEN` | App-Level Token for Socket Mode (`xapp-...`) | — |
-| `SLACK_SIGNING_SECRET` | Signing secret for request verification | — |
+| `SLACK_BOT_TOKEN` | Bot User OAuth Token (`xoxb-...`) | none |
+| `SLACK_APP_TOKEN` | App-Level Token for Socket Mode (`xapp-...`) | none |
+| `SLACK_SIGNING_SECRET` | Signing secret for request verification | none |
 | `SLACK_SYNC_INTERVAL` | How often to run a full sync pass | `5m` |
 
 Slack is auto-enabled when both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are set.
 
-> **Note:** `.env.example` may set `SLACK_SYNC_INTERVAL=60s` for faster iteration during development; the code default is `5m`.
+> **Note:** `.env.example` sets `SLACK_SYNC_INTERVAL=60s` for faster iteration during development; the code default is `5m`.
 
 ### Discord
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `DISCORD_BOT_TOKEN` | Discord Bot Token from Developer Portal | — |
-| `DISCORD_GUILD_ID` | Discord Server (Guild) ID | — |
+| `DISCORD_BOT_TOKEN` | Discord Bot Token from Developer Portal | none |
+| `DISCORD_GUILD_ID` | Discord Server (Guild) ID | none |
 | `DISCORD_SYNC_INTERVAL` | How often to run a full sync pass | `5m` |
 
 Discord is auto-enabled when both `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID` are set.
@@ -197,9 +192,9 @@ Discord is auto-enabled when both `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID` are
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `GOOGLE_CREDENTIALS_FILE` | Path to OAuth2 or service account key JSON | `credentials.json` |
-| `GOOGLE_TOKEN_FILE` | Path to store the OAuth2 token cache | `token.json` |
+| `GOOGLE_TOKEN_FILE` | Path to the OAuth2 token file | `token.json` |
 | `GOOGLE_SYNC_INTERVAL` | How often to poll for changes | `15m` |
-| `GOOGLE_DRIVE_FOLDERS` | Comma-separated Drive folder IDs to index (empty = all accessible) | — |
+| `GOOGLE_DRIVE_FOLDERS` | Comma-separated Drive folder IDs to index (empty = all accessible) | none |
 
 Google is auto-enabled when `GOOGLE_CREDENTIALS_FILE` exists on disk.
 
@@ -207,9 +202,9 @@ Google is auto-enabled when `GOOGLE_CREDENTIALS_FILE` exists on disk.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `NOTION_API_KEY` | Notion Internal Integration Token (`ntn_...`) | — |
+| `NOTION_API_KEY` | Notion Internal Integration Token (`ntn_...`) | none |
 | `NOTION_SYNC_INTERVAL` | How often to poll for changes | `10m` |
-| `NOTION_ROOT_PAGES` | Comma-separated root page IDs to index | — |
+| `NOTION_ROOT_PAGES` | Comma-separated root page IDs to index | none |
 
 Notion is auto-enabled when `NOTION_API_KEY` is set.
 
@@ -217,10 +212,10 @@ Notion is auto-enabled when `NOTION_API_KEY` is set.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `GEMINI_API_KEY` | Google Gemini API key for bot responses and image description | — |
+| `GEMINI_API_KEY` | Google Gemini API key for bot responses and image description | none |
 | `GEMINI_MODEL` | Gemini model to use | `gemini-4-hydrogen` |
 | `GEMINI_PRO_MODEL` | Gemini model for creation/generation tasks in the bot | `gemini-4-hydrogen` |
-| `LLM_ENDPOINT` | Full URL of an OpenAI-compatible `chat/completions` endpoint (e.g. `https://openrouter.ai/api/v1/chat/completions`); switches the service off native Gemini when set | — (native Gemini) |
+| `LLM_ENDPOINT` | Full URL of an OpenAI-compatible `chat/completions` endpoint (e.g. `https://openrouter.ai/api/v1/chat/completions`); switches the service off native Gemini when set | none (native Gemini) |
 | `LLM_API_KEY` | Bearer key for `LLM_ENDPOINT` | falls back to `GEMINI_API_KEY` |
 
 With `LLM_ENDPOINT` set, use provider-prefixed model IDs in `GEMINI_MODEL`/`GEMINI_PRO_MODEL`/`KB_GEN_MODEL` (e.g. `google/gemini-4-hydrogen` for OpenRouter). Google Search grounding has no OpenAI-compatible equivalent and is silently disabled in this mode.
@@ -231,7 +226,7 @@ Plugins connect the bot to other systems through a per-person account and a huma
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `PLUGIN_SECRET_KEY` | base64 of 32 random bytes that seals stored plugin credentials (`openssl rand -base64 32`); without it, plugins that need accounts stay off | — |
+| `PLUGIN_SECRET_KEY` | base64 of 32 random bytes that seals stored plugin credentials (`openssl rand -base64 32`); without it, plugins that need accounts stay off | none |
 | `DAOUOFFICE_ENABLED` | Start the DaouOffice plugin (`true`/`false`) | `false` |
 | `DAOUOFFICE_COMMAND` | Command line that starts the plugin; quoted like a shell command but run without one | `node --disable-warning=ExperimentalWarning plugins/daouoffice/src/server.mjs` |
 | `DAOUOFFICE_DATA_DIR` | Plugin database, files, and attachment inbox | `data/plugins/daouoffice` |
@@ -246,10 +241,10 @@ The `kb-gen` CLI tool reads its configuration from flags and environment variabl
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `GEMINI_API_KEY` | API key used by the Go `kb-gen` tool | — |
+| `GEMINI_API_KEY` | API key used by the Go `kb-gen` tool | none |
 | `KB_GEN_MODEL` | Gemini model for KB generation | `gemini-4-hydrogen` |
 | `KB_GEN_THINKING` | Thinking level: `none`, `low`, `medium`, `high` | `high` |
-| `LLM_ENDPOINT` | Full URL of an OpenAI-compatible `chat/completions` endpoint (e.g. `https://openrouter.ai/api/v1/chat/completions`); switches `kb-gen` off native Gemini when set | — (native Gemini) |
+| `LLM_ENDPOINT` | Full URL of an OpenAI-compatible `chat/completions` endpoint (e.g. `https://openrouter.ai/api/v1/chat/completions`); switches `kb-gen` off native Gemini when set | none (native Gemini) |
 | `LLM_API_KEY` | Bearer key for `LLM_ENDPOINT` | falls back to `GEMINI_API_KEY` |
 
 ### Scripts
@@ -271,7 +266,7 @@ The shell scripts in `scripts/` use their own set of environment variables (not 
 
 The REST API is served on `http://{API_HOST}:{API_PORT}` (default `http://localhost:8080`).
 
-All endpoints except `/health` are prefixed with `/api/v1/`.
+The endpoints below, except `/health`, are prefixed with `/api/v1/`.
 
 ### Health Check
 
@@ -440,12 +435,12 @@ The Knowledge Engine includes a built-in web console for monitoring and explorin
 
 ### Features
 
-- **Dashboard** — Overview statistics: total document counts, attachment storage usage, sync status for each source
-- **Documents** — Directory-style browser to navigate documents organized by source and channel with breadcrumb navigation
-- **Search** — Full-text search with filters by source, channel, and author
-- **Sources** — Sync status monitoring for Slack, Google Workspace, and Notion with manual sync triggers
-- **Jobs** — View scheduled message jobs and execution history
-- **Index** — Hierarchical tree view of all documents organized by source, channel, and thread
+- **Dashboard**: overview statistics (total document counts, attachment storage usage, sync status for each source)
+- **Documents**: directory-style browser to navigate documents organized by source and channel with breadcrumb navigation
+- **Search**: full-text search with filters by source, channel, and author
+- **Sources**: sync status monitoring for Slack, Google Workspace, and Notion with manual sync triggers
+- **Jobs**: view scheduled message jobs
+- **Index**: hierarchical tree view of all documents organized by source, channel, and thread
 
 ### Access
 
@@ -467,7 +462,7 @@ If `CONSOLE_PASSWORD` is empty, the console is publicly accessible without authe
 
 ### URL Routing
 
-The console uses hash-based routing for shareable, bookmarkable URLs:
+The console uses hash-based routing:
 
 | URL | View |
 |-----|------|
@@ -485,10 +480,9 @@ The console uses hash-based routing for shareable, bookmarkable URLs:
 
 A production nginx configuration is included at `configs/nginx-xylolabs-kb.conf` with:
 
-- **SSL/TLS** — Automatic certificate management via Let's Encrypt (certbot)
-- **Rate limiting** — Protects login endpoints (5 requests/minute) and API (30 requests/second)
-- **Security headers** — X-Frame-Options, X-Content-Type-Options, Strict-Transport-Security
-- **Caching** — Appropriate cache headers for static assets and API responses
+- **SSL/TLS**: a header comment gives the certbot command for a Let's Encrypt certificate
+- **Rate limiting**: protects login endpoints (5 requests/minute) and API (30 requests/second)
+- **Security headers**: X-Frame-Options, X-Content-Type-Options
 
 To deploy with nginx:
 
@@ -505,11 +499,11 @@ This will:
 
 ## Chat Bot
 
-The Knowledge Engine provides AI-powered chat bots for **Slack** and **Discord**. When `GEMINI_API_KEY` is set and the respective platform is enabled, the bot responds to:
+The Knowledge Engine provides chat bots for **Slack** and **Discord**. When `GEMINI_API_KEY` is set and the respective platform is enabled, the bot responds to:
 
-- **@mentions** — mention the bot in any channel and ask a question
-- **Direct messages** — send the bot a DM
-- **Thread replies** — once the bot responds in a thread, subsequent messages are handled automatically
+- **@mentions**: mention the bot in any channel and ask a question
+- **Direct messages**: send the bot a DM
+- **Thread replies**: once the bot responds in a thread, subsequent messages are handled without an @mention
 
 ### Platform-Specific Formatting
 
@@ -534,7 +528,7 @@ The bot:
 
 ### Additional Bot Capabilities
 
-- **Tool calling (function calling)** — 49 tools for Google Workspace, Notion, scheduling, search, screenshots, file attachments, and cross-channel messaging via Gemini function calling:
+- **Tool calling (function calling)**: 49 tools for Google Workspace, Notion, scheduling, search, screenshots, file attachments, and cross-channel messaging via Gemini function calling:
   - **Google Drive:** `search_drive`, `get_drive_file_info`, `create_drive_folder`, `upload_to_drive`, `delete_drive_file`, `rename_drive_file`, `move_drive_file`, `copy_drive_file`, `list_drive_folder`, `share_drive_file`, `export_as_pdf`
   - **Google Docs:** `create_google_doc`, `read_google_doc`, `edit_google_doc`, `append_to_google_doc`
   - **Google Sheets:** `read_google_sheet`, `create_google_sheet`, `edit_google_sheet`, `append_google_sheet`, `get_sheet_metadata`, `clear_google_sheet`, `add_sheet_tab`
@@ -545,14 +539,12 @@ The bot:
   - **Notion:** `create_notion_page`, `update_notion_page`
   - **Scheduling:** `schedule_message`, `create_recurring_job`, `list_scheduled_jobs`, `cancel_scheduled_job`
   - **Other:** `search_knowledge_base`, `read_knowledge_base_document`, `screenshot_url`, `attach_file` (send a generated text file such as `.ics` or `.csv`), `send_message`
-- **Thread continuation** — once the bot replies in a thread, all subsequent messages in that thread are handled automatically (no @mention needed)
-- **Multi-turn conversations** — up to 20 prior messages from the thread are included as context for conversation continuity
-- **Bidirectional learning** — when users share factual information, the bot can save it to the knowledge repo via LEARN blocks
-- **Business document lookup** — the bot provides exact values for business registration numbers, corporate registration numbers, representative names, etc., with links to original documents
-- **Slack mrkdwn formatting** — responses use native Slack formatting (not Markdown)
-- **Reply length** — capped at 10,000 characters total, split into 3,000-character Slack Block Kit sections at paragraph or line boundaries
-- **DM event filtering (Slack)** — the connector only routes DM events for channels the bot is actually a participant in, so misdelivered `message.im` events from unrelated DMs are dropped before any Gemini call
-- **Empty-response guard** — if the model's reply is empty after stripping `===LEARN===` / `===REACT===` metadata, the bot skips the post entirely (Slack drops empty Block Kit messages silently) while still applying the requested emoji reaction
+- **Multi-turn conversations**: up to 20 prior messages from the thread are included as context
+- **Bidirectional learning**: when users share factual information, the bot can save it to the knowledge repo via LEARN blocks
+- **Business document lookup**: the system prompt tells the bot to give exact values for business registration numbers, corporate registration numbers, representative names, etc., with a link to the original document when available
+- **Reply length**: capped at 10,000 characters total, split into 3,000-character Slack Block Kit sections at paragraph or line boundaries
+- **DM event filtering (Slack)**: the connector only routes DM events for channels the bot is a participant in, so misdelivered `message.im` events from unrelated DMs are dropped before any Gemini call
+- **Empty-response guard**: if the model's reply is empty after stripping `===LEARN===` / `===REACT===` metadata, the bot does not post the empty body (Slack drops empty Block Kit messages silently) and still applies the requested emoji reaction
 
 ### Required Additional Slack Bot Scopes
 
@@ -568,12 +560,12 @@ The bot:
 
 ### File Content Extraction
 
-When files are shared in Slack channels or uploaded to Google Drive, the system automatically extracts text content:
+When files are shared in Slack channels or uploaded to Google Drive, the system extracts text content:
 
 | File Type | Method |
 |-----------|--------|
 | PDF | Pure-Go text extraction |
-| Images (PNG, JPG, etc.) | Gemini vision AI description |
+| Images (PNG, JPG, etc.) | Gemini vision description |
 | DOCX | XML parsing from ZIP archive |
 | XLSX | Spreadsheet cell extraction |
 | PPTX | Slide text extraction |
@@ -615,7 +607,7 @@ When files are shared in Slack channels or uploaded to Google Drive, the system 
 5. Install the app to your workspace and copy the Bot User OAuth Token (`xoxb-...`)
 6. Set `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, and `SLACK_SIGNING_SECRET` in your `.env`
 
-The bot automatically joins all public channels during each sync cycle and new channels in real-time via the `channel_created` event.
+The bot joins all public channels during each sync cycle and new channels in real-time via the `channel_created` event.
 
 ### Discord
 
@@ -639,12 +631,12 @@ The bot automatically joins all public channels during each sync cycle and new c
 **Setup steps:**
 
 1. Go to [Discord Developer Portal](https://discord.com/developers/applications) and create a new application
-2. Under **Bot**, create a bot user and copy the **Token** — set as `DISCORD_BOT_TOKEN`
+2. Under **Bot**, create a bot user and copy the **Token** (set as `DISCORD_BOT_TOKEN`)
 3. Under **Bot > Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**
 4. Under **OAuth2 > URL Generator**, select scopes: `bot`, `applications.commands`
 5. Select bot permissions: Send Messages, Read Message History, Add Reactions, Attach Files
 6. Copy the generated invite URL and open it to add the bot to your server
-7. Right-click your server name → Copy Server ID — set as `DISCORD_GUILD_ID`
+7. Right-click your server name → Copy Server ID (set as `DISCORD_GUILD_ID`)
 
 > **Tip:** To copy the Server ID, enable Developer Mode in Discord settings (User Settings → App Settings → Advanced → Developer Mode).
 
@@ -668,7 +660,7 @@ The connector supports both **OAuth2** (for user-delegated access) and **Service
 2. Enable the **Google Drive API**, **Google Docs API**, and **Google Sheets API**
 3. Under **APIs & Services > Credentials**, create an OAuth 2.0 Client ID (Desktop application)
 4. Download the credentials JSON and set `GOOGLE_CREDENTIALS_FILE` to its path
-5. On first run, the bot will print an authorization URL — open it, grant access, and the token is saved to `GOOGLE_TOKEN_FILE`
+5. The service reads the OAuth2 token from `GOOGLE_TOKEN_FILE`
 
 **Setup steps (Service Account):**
 
@@ -692,7 +684,7 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 
 ### Schema overview
 
-**`documents` table** — primary store for all ingested content:
+**`documents` table**: primary store for all ingested content
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -713,7 +705,7 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 | `indexed_at` | DATETIME | When the record was last written |
 | `metadata` | TEXT (JSON) | Source-specific extra fields |
 
-**`attachments` table** — downloaded files:
+**`attachments` table**: file attachments
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -726,9 +718,9 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 | `local_path` | TEXT | Path on local filesystem |
 | `downloaded_at` | DATETIME | Download timestamp |
 
-**`documents_fts` virtual table** — FTS5 index over `title` and `content` with BM25 ranking.
+**`documents_fts` virtual table**: FTS5 index over `title` and `content` with BM25 ranking.
 
-**`sync_state` table** — per-source sync cursors:
+**`sync_state` table**: per-source sync cursors
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -737,7 +729,7 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 | `cursor` | TEXT | Source-specific pagination cursor |
 | `metadata` | TEXT (JSON) | Additional sync metadata |
 
-**`scheduled_jobs` table** — scheduled and recurring message jobs:
+**`scheduled_jobs` table**: scheduled and recurring message jobs
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -748,24 +740,23 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 - BM25 relevance ranking
 - Snippet extraction with highlighted match terms
 - Phrase queries (`"deployment runbook"`), prefix queries (`runbook*`), and boolean operators (`deployment AND runbook`)
-- Column filters — search only `title` or only `content`
+- Column filters: search only `title` or only `content`
 
 > **Prefix queries and stemming.** The index uses the `porter unicode61`
 > tokenizer, so prefix queries only behave intuitively for terms the stemmer
 > leaves unchanged. `runbook*` matches `runbook`, but `deploy*` matches
-> **nothing** even though `deployment` is indexed — Porter rewrites a terminal
+> **nothing** even though `deployment` is indexed: Porter rewrites a terminal
 > `y` to `i`, so the query looks for the prefix `deploi`. Prefer the whole word
 > (`deployment`) over a prefix when in doubt.
 
-> **Malformed queries.** Free-form text is often not valid FTS5 — a trailing
-> full stop is enough to raise `fts5: syntax error`. The query is tried
+> **Malformed queries.** Free-form text is often not valid FTS5: a trailing
+> period is enough to raise `fts5: syntax error`. The query is tried
 > verbatim first, so all of the syntax above keeps working; only if FTS5
 > rejects it, or it matches nothing, is it retried as quoted tokens. Callers
-> therefore never see a syntax error, and operator syntax is never silently
-> reinterpreted.
+> therefore never see a syntax error.
 
 > **Korean queries.** `unicode61` splits only on non-alphanumerics, and Korean
-> attaches its particles directly to the noun — "대표번호를 변경했다" indexes
+> attaches its particles directly to the noun: "대표번호를 변경했다" indexes
 > the single token `대표번호를`, so a search for `대표번호` matches nothing.
 > After the two forms above come up empty, the query is retried once more with
 > Korean tokens as phrase-prefix matches (`"대표번호" *`), which finds every
@@ -782,7 +773,7 @@ scripts/
 └── regenerate-kb.sh   # Full KB rebuild (weekly)
 ```
 
-**`scripts/deploy.sh`** — Builds Go binaries for linux/arm64, uploads to the AWS server, restarts the systemd service, and verifies health. Its Slack deploy-notification changelog translator honors an optional `LLM_MODEL` override, falling back to `GEMINI_MODEL`, when routing translation through `LLM_ENDPOINT`.
+**`scripts/deploy.sh`**: Builds Go binaries for linux/arm64, uploads to the AWS server, restarts the systemd service, and verifies health. Its Slack deploy-notification changelog translator honors an optional `LLM_MODEL` override, falling back to `GEMINI_MODEL`, when routing translation through `LLM_ENDPOINT`.
 
 ```bash
 ./scripts/deploy.sh              # Build, upload, restart
@@ -790,11 +781,11 @@ scripts/
 ./scripts/deploy.sh --with-cron  # Also install crontab
 ```
 
-**`scripts/generate-kb.sh`** — Fetches new documents from the Go worker API, invokes `kb-gen` (Gemini) to transform them into structured markdown, and commits to the knowledge repo. Falls back to Claude Code CLI if Gemini quota is exhausted.
+**`scripts/generate-kb.sh`**: Fetches new documents from the Go worker API, invokes `kb-gen` (Gemini) to transform them into structured markdown, and commits to the knowledge repo. Falls back to Claude Code CLI if Gemini quota is exhausted.
 - Runs as a cron job every 6 hours
 - Configurable via: `KB_BACKEND`, `KB_GEN_MODEL`, `KB_GEN_THINKING`, `KB_GEN_API_KEY`, `MAX_DOCS_PER_SOURCE`
 
-**`scripts/regenerate-kb.sh`** — Full rebuild: resets sync state to epoch and runs `generate-kb.sh` iteratively (up to 10 times). Scheduled weekly (Sunday 3 AM).
+**`scripts/regenerate-kb.sh`**: full rebuild. Resets sync state to epoch and runs `generate-kb.sh` iteratively (up to 10 times). Scheduled weekly (Sunday 3 AM).
 
 ## Docker
 
@@ -812,13 +803,13 @@ docker compose down
 ```
 
 Volumes:
-- `kb-data` (Docker-managed named volume) mounted at `/data` — SQLite database and attachment storage (persisted across container restarts)
+- `kb-data` (Docker-managed named volume) mounted at `/data`: SQLite database and attachment storage (persisted across container restarts)
 
 Log rotation is configured with the `json-file` driver (max-size 50m, max-file 5).
 
 The service exposes port `8080` by default.
 
-> **Note:** The Dockerfile builds for `linux/amd64`. For ARM64 deployments (e.g., AWS Graviton instances), use `scripts/deploy.sh` which builds natively for `linux/arm64`.
+> **Note:** The Dockerfile builds for `linux/amd64`. For ARM64 deployments (e.g., AWS Graviton instances), use `scripts/deploy.sh`, which builds for `linux/arm64`.
 
 ## Development
 
@@ -851,7 +842,7 @@ go test -tags integration ./...
 
 ### Project conventions
 
-- All logging via `log/slog` — never `fmt.Println`
+- All logging via `log/slog`, never `fmt.Println`
 - Context propagation on every I/O call
 - Error wrapping: `fmt.Errorf("component: action: %w", err)`
 - Prepared statements for all SQL queries

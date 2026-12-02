@@ -5,7 +5,7 @@
 - **Language:** Go 1.26+
 - **Module:** `github.com/xylolabsinc/xylolabs-kb`
 - **Purpose:** Always-running knowledge base service with Slack, Discord, Google Workspace, and Notion connectors
-- **Storage:** SQLite + FTS5 (pure Go via `modernc.org/sqlite`) — no CGO
+- **Storage:** SQLite + FTS5 (pure Go via `modernc.org/sqlite`), no CGO
 - **API:** HTTP REST API served by the `internal/api` package
 - **Entry point:** `cmd/xylolabs-kb/main.go`
 
@@ -13,7 +13,7 @@
 
 ## Architecture Rules
 
-### Domain types are sacred
+### Domain types
 
 All core types live in `internal/kb/types.go`. This is the single source of truth.
 
@@ -72,7 +72,7 @@ The bot layer is platform-agnostic. Adding Discord required a thin abstraction s
 | `internal/bot/discord_messenger.go` | `MessagePoster` + `ChannelResolver` implementation for Discord |
 | `internal/bot/formatting.go` | Platform-agnostic text formatting utilities shared by both platforms |
 | `internal/bot/plugins.go` | Plugin flows against `Platform` only: first-contact DM, connect form, approval buttons, "승인"/"취소" text fallback, login-kick resume, expiry janitor |
-| `internal/discord/connector.go` | Discord gateway connector — implements `kb.Connector`, indexes messages |
+| `internal/discord/connector.go` | Discord gateway connector: implements `kb.Connector`, indexes messages |
 | `internal/discord/converter.go` | Converts Discord messages to `kb.Document` |
 | `internal/tools/messenger.go` | `MessagePoster` and `ChannelResolver` interfaces consumed by bot tools |
 
@@ -80,7 +80,7 @@ The bot layer is platform-agnostic. Adding Discord required a thin abstraction s
 
 ### No exported types from `internal/`
 
-Internal packages expose interfaces and functions, not concrete structs, to external callers. The `kb` package is the exception — it exports types for use by all other internal packages.
+Internal packages expose interfaces and functions, not concrete structs, to external callers. The `kb` package is the exception: it exports types for use by all other internal packages.
 
 ---
 
@@ -134,9 +134,9 @@ func (c *Connector) fetchMessages(channel string) ([]Message, error) {
 
 ### SQL queries
 
-- Always use prepared statements — never string-interpolate user input into SQL
+- Always use prepared statements: never string-interpolate user input into SQL
 - Wrap multi-step writes in transactions
-- Use `modernc.org/sqlite` driver — do not import `database/sql` drivers that require CGO
+- Use `modernc.org/sqlite` driver: do not import `database/sql` drivers that require CGO
 
 ```go
 // CORRECT
@@ -192,7 +192,7 @@ go tool cover -html=coverage.out -o coverage.html
 ### Test conventions
 
 - **Table-driven tests** for all logic with multiple input cases
-- **Mock `kb.Storage`** for connector unit tests — do not hit a real database
+- **Mock `kb.Storage`** for connector unit tests: do not hit a real database
 - **Integration tests** use build tag `//go:build integration` and read from environment variables
 - Test files live alongside the code they test (`foo_test.go` next to `foo.go`)
 - Subtests named descriptively: `t.Run("empty query returns no results", func(t *testing.T) {...})`
@@ -229,11 +229,11 @@ go test -race ./...
 
 ## Configuration
 
-All configuration is via environment variables. The `cmd/xylolabs-kb/main.go` reads them at startup. There is no config file parsing — use `.env` loaded by the shell or Docker.
+All configuration is via environment variables. The `cmd/xylolabs-kb/main.go` reads them at startup. There is no config file parsing: use `.env` loaded by the shell or Docker.
 
 ### Variable naming convention
 
-`{SOURCE}_{SETTING}` — e.g., `SLACK_BOT_TOKEN`, `GOOGLE_SYNC_INTERVAL`, `NOTION_API_KEY`.
+`{SOURCE}_{SETTING}`, e.g., `SLACK_BOT_TOKEN`, `GOOGLE_SYNC_INTERVAL`, `NOTION_API_KEY`.
 
 Global settings use no prefix: `LOG_LEVEL`, `DB_PATH`, `ATTACHMENT_PATH`, `API_HOST`, `API_PORT`.
 
@@ -245,27 +245,27 @@ Global settings use no prefix: `LOG_LEVEL`, `DB_PATH`, `ATTACHMENT_PATH`, `API_H
 |--------|---------|
 | `scripts/deploy.sh` | Build ARM64 binaries, upload to AWS server, restart service |
 | `scripts/generate-kb.sh` | Incremental KB generation via Gemini (falls back to Claude CLI) |
-| `scripts/regenerate-kb.sh` | Full KB rebuild — resets sync state and re-processes all documents |
+| `scripts/regenerate-kb.sh` | Full KB rebuild: resets sync state and re-processes all documents |
 
 ---
 
 ## Critical Rules
 
-1. **NEVER commit secrets or API keys** — tokens, credentials JSON, OAuth tokens are gitignored; never hardcode them
-2. **NEVER modify `types.go` without updating all connectors** — the Storage and Connector interfaces are the contract that all packages depend on
-3. **ALWAYS run `go vet` and `go build` before committing** — CI must pass
+1. **NEVER commit secrets or API keys**: tokens, credentials JSON, OAuth tokens are gitignored; never hardcode them
+2. **NEVER modify `types.go` without updating all connectors**: the Storage and Connector interfaces are the contract that all packages depend on
+3. **ALWAYS run `go vet` and `go build` before committing**: CI must pass
 4. **ALWAYS handle context cancellation** in every long-running operation
-5. **ALWAYS use prepared statements** for SQL queries — no string interpolation
-6. **ALWAYS rate-limit** external API calls — Slack, Google, and Notion all have strict rate limits
-7. **NEVER use `fmt.Println` or bare `log.Printf`** — use `log/slog` exclusively
-8. **NEVER use CGO-dependent sqlite drivers** — keep the build pure Go with `modernc.org/sqlite`
+5. **ALWAYS use prepared statements** for SQL queries: no string interpolation
+6. **ALWAYS rate-limit** external API calls: Slack, Google, and Notion all have strict rate limits
+7. **NEVER use `fmt.Println` or bare `log.Printf`**: use `log/slog` exclusively
+8. **NEVER use CGO-dependent sqlite drivers**: keep the build pure Go with `modernc.org/sqlite`
 9. **ALWAYS wrap errors** with component context using `fmt.Errorf("component: action: %w", err)`
-10. **NEVER expose internal package types** beyond the `kb` domain package — use interfaces
-11. **NEVER call `Platform.PostReply` (or `PostPrompt`/`UpdatePrompt`) with an empty body** — Slack drops empty Block Kit messages silently and the user sees nothing. The bot handler guards this in `internal/bot/handler.go`; preserve that guard when refactoring the response path
-12. **NEVER act on Slack DM events without verifying participation** — `internal/slack/connector.go` filters `message.im` events through `imAccessible()` (the `accessibleIMs` / `deniedIMs` caches). Slack occasionally delivers events from DMs the bot is not a member of; replying to those returns `channel_not_found` and looks like silence to the user
-13. **ALWAYS escape the Gemini tool-call loop with a text answer** — when `maxToolIterations` is hit while the model is still emitting function calls, retry once with `genReq.Tools = nil`. Without this fallback the last response carries no text and the user sees nothing
-14. **NEVER run a plugin write tool in execute mode outside `plugin.Registry.Approve`** — `Dispatch` only previews; `Approve` runs after the owner presses the button (or replies "승인" in the thread). The model has no tool that approves
-15. **NEVER log or post plugin form values** — `bot.FormSubmission.Values` and `plugin.CallRequest.Credentials` carry passwords. Keep Slack Socket Mode debug logging off (`socketmode.OptionDebug`), because it prints raw payloads
+10. **NEVER expose internal package types** beyond the `kb` domain package: use interfaces
+11. **NEVER call `Platform.PostReply` (or `PostPrompt`/`UpdatePrompt`) with an empty body**: Slack drops empty Block Kit messages silently and the user sees nothing. The bot handler guards this in `internal/bot/handler.go`; preserve that guard when refactoring the response path
+12. **NEVER act on Slack DM events without verifying participation**: `internal/slack/connector.go` filters `message.im` events through `imAccessible()` (the `accessibleIMs` / `deniedIMs` caches). Slack occasionally delivers events from DMs the bot is not a member of; replying to those returns `channel_not_found` and looks like silence to the user
+13. **ALWAYS escape the Gemini tool-call loop with a text answer**: when `maxToolIterations` is hit while the model is still emitting function calls, retry once with `genReq.Tools = nil`. Without this fallback the last response carries no text and the user sees nothing
+14. **NEVER run a plugin write tool in execute mode outside `plugin.Registry.Approve`**: `Dispatch` only previews; `Approve` runs after the owner presses the button (or replies "승인" in the thread). The model has no tool that approves
+15. **NEVER log or post plugin form values**: `bot.FormSubmission.Values` and `plugin.CallRequest.Credentials` carry passwords. Keep Slack Socket Mode debug logging off (`socketmode.OptionDebug`), because it prints raw payloads
 
 ---
 
