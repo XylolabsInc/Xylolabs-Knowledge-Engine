@@ -8,7 +8,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-10-26-plugins-daouoffice-design.md`
 
-**Source being ported:** `/Users/hletrd/flash-shared/xylolabs-daouoffice` (private). Read its `CLAUDE.md`, `docs/`, `.claude/skills/`, and `src/` for the flows. Copy DOM logic faithfully; change only the seams.
+**Source being ported:** the private `xylolabs-daouoffice` repository. Read its `CLAUDE.md`, `docs/`, `.claude/skills/`, and `src/` for the flows. Copy DOM logic faithfully; change only the seams.
 
 ## Global constraints
 
