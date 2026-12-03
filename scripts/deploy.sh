@@ -12,6 +12,7 @@ set -euo pipefail
 # its files untouched.
 #
 # Environment:
+#   SERVER_HOST              Required: deploy server's host name (no default).
 #   DAOUOFFICE_CONFIG_LOCAL  Local company config to upload as
 #                            /opt/xylolabs-kb/configs/daouoffice.json (0600).
 #                            Unset or missing: the server copy is left alone.
@@ -24,7 +25,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Server config
-SERVER_HOST="${SERVER_HOST:-brain.internal.xylolabs.com}"
+SERVER_HOST="${SERVER_HOST:-}"
 SERVER_USER="${SERVER_USER:-ubuntu}"
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/xylolabs-bots.pem}"
 REMOTE_DIR="/opt/xylolabs-kb"
@@ -789,12 +790,17 @@ main() {
                 echo "  --with-cron   Also install crontab"
                 echo "  --with-nginx  Also upload nginx config"
                 echo "  --provision   Also install Node.js LTS in /opt/node, Chromium's system packages and Korean fonts"
+                echo "SERVER_HOST is required: set it to the deploy server's host name."
                 echo "Set DAOUOFFICE_CONFIG_LOCAL=<file> to upload the DaouOffice company config."
                 exit 0
                 ;;
             *) die "Unknown option: $arg (see --help)" ;;
         esac
     done
+
+    if [ -z "$SERVER_HOST" ]; then
+        die "SERVER_HOST is not set: export SERVER_HOST=<the deploy server's host name> and run again"
+    fi
 
     log "Starting deployment to $SERVER_HOST"
 

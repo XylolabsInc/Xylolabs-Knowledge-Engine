@@ -261,6 +261,7 @@ The shell scripts in `scripts/` use their own set of environment variables (not 
 | `KB_GEN_API_KEY` | API key for KB generation | `$GEMINI_API_KEY` |
 | `MAX_DOCS_PER_SOURCE` | Max documents per fetch | `500` |
 | `CLAUDE_MODEL` | Claude model for fallback | `claude-opus-4-6` |
+| `SERVER_HOST` | Deploy server's host name for `deploy.sh` (required) | none |
 
 ## API Reference
 
@@ -484,9 +485,10 @@ A production nginx configuration is included at `configs/nginx-xylolabs-kb.conf`
 - **Rate limiting**: protects login endpoints (5 requests/minute) and API (30 requests/second)
 - **Security headers**: X-Frame-Options, X-Content-Type-Options
 
-To deploy with nginx:
+To deploy with nginx, first replace `kb.example.com` in `configs/nginx-xylolabs-kb.conf` with your host name:
 
 ```bash
+export SERVER_HOST=kb.example.com
 ./scripts/deploy.sh --with-nginx
 ```
 
@@ -775,7 +777,11 @@ scripts/
 
 **`scripts/deploy.sh`**: Builds Go binaries for linux/arm64, uploads to the AWS server, restarts the systemd service, and verifies health. Its Slack deploy-notification changelog translator honors an optional `LLM_MODEL` override, falling back to `GEMINI_MODEL`, when routing translation through `LLM_ENDPOINT`.
 
+Set `SERVER_HOST` to the deploy server's host name before running these commands.
+
 ```bash
+export SERVER_HOST=kb.example.com
+
 ./scripts/deploy.sh              # Build, upload, restart
 ./scripts/deploy.sh --with-env   # Also upload .env
 ./scripts/deploy.sh --with-cron  # Also install crontab

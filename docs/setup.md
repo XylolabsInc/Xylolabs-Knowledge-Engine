@@ -343,9 +343,11 @@ sudo journalctl -u xylolabs-kb -f
 
 ### Automated Deployment
 
-`scripts/deploy.sh` automates deployment:
+`scripts/deploy.sh` automates deployment. Set `SERVER_HOST` to the deploy server's host name before running these commands:
 
 ```bash
+export SERVER_HOST=kb.example.com
+
 # Build ARM64 binaries, upload to server, restart service
 ./scripts/deploy.sh
 
