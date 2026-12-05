@@ -1119,7 +1119,7 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 |----------|----------|-------------|---------------|-----------------|
 | `LOG_LEVEL` | No | Log verbosity | `info` | n/a (choose: debug/info/warn/error) |
 | `DB_PATH` | No | SQLite database file path | `./data/xylolabs-kb.db` | n/a (choose a path) |
-| `ATTACHMENT_PATH` | No | Directory for downloaded attachments | `./data/attachments` | n/a (choose a path) |
+| `ATTACHMENT_PATH` | No | Not used; nothing is written to it | `./data/attachments` | n/a |
 | `API_HOST` | No | HTTP server bind address | `0.0.0.0` | n/a |
 | `API_PORT` | No | HTTP server port | `8080` | n/a |
 | `SLACK_BOT_TOKEN` | Yes (if Slack enabled) | Bot User OAuth Token | `xoxb-...` | api.slack.com/apps → OAuth & Permissions → Bot User OAuth Token |

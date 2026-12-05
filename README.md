@@ -141,7 +141,7 @@ Connectors are auto-enabled based on credential presence: there are no `SLACK_EN
 |----------|-------------|---------|
 | `LOG_LEVEL` | Log verbosity: `debug`, `info`, `warn`, `error` | `info` |
 | `DB_PATH` | Path to the SQLite database file | `xylolabs-kb.db` |
-| `ATTACHMENT_PATH` | Directory for downloaded attachment files | `attachments` |
+| `ATTACHMENT_PATH` | Read at startup but not used; nothing is written to it | `attachments` |
 | `KB_REPO_DIR` | Path to the markdown knowledge base Git repository | none |
 | `LANGUAGE` | Language of the bot's two fixed fallback messages (empty reply, failed file upload): `ko` for Korean, anything else English | `en` |
 | `TIMEZONE` | IANA timezone used for date handling in bot replies | `Asia/Seoul` |
@@ -436,7 +436,7 @@ The Knowledge Engine includes a built-in web console for monitoring and explorin
 
 ### Features
 
-- **Dashboard**: overview statistics (total document counts, attachment storage usage, sync status for each source)
+- **Dashboard**: overview statistics (total document counts, total attachments and their recorded size, sync status for each source)
 - **Documents**: directory-style browser to navigate documents organized by source and channel with breadcrumb navigation
 - **Search**: full-text search with filters by source, channel, and author
 - **Sources**: sync status monitoring for Slack, Google Workspace, and Notion with manual sync triggers
@@ -720,8 +720,8 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 | `mime_type` | TEXT | MIME type |
 | `size` | INTEGER | File size in bytes |
 | `source_url` | TEXT | Original download URL |
-| `local_path` | TEXT | Path on local filesystem |
-| `downloaded_at` | DATETIME | Download timestamp |
+| `local_path` | TEXT | Path on local filesystem; always empty, because the indexing pipeline stores no attachment files |
+| `downloaded_at` | DATETIME | Download timestamp; always unset, for the same reason |
 
 **`fts_documents` virtual table**: FTS5 index over `title`, `content`, `author` and `channel` with BM25 ranking.
 
@@ -812,7 +812,7 @@ docker compose down
 ```
 
 Volumes:
-- `kb-data` (Docker-managed named volume) mounted at `/data`: SQLite database and attachment storage (persisted across container restarts)
+- `kb-data` (Docker-managed named volume) mounted at `/data`: SQLite database (persisted across container restarts)
 
 Log rotation is configured with the `json-file` driver (max-size 50m, max-file 5).
 
@@ -887,7 +887,7 @@ xylolabs-kb/
 │   ├── kbrepo/              # Hierarchical markdown KB repo reader
 │   ├── gemini/              # Gemini API client (with function calling support)
 │   ├── extractor/           # Content extraction (PDF, images, office docs, web)
-│   ├── attachment/          # File download manager
+│   ├── attachment/          # File download helper (no package imports it)
 │   ├── worker/              # Background sync scheduler
 │   ├── config/              # Configuration management
 │   └── api/                 # HTTP REST API handlers
@@ -902,8 +902,7 @@ xylolabs-kb/
 │   ├── slack-bot.md         # Slack bot setup and usage guide
 │   └── setup.md             # Step-by-step setup guide
 ├── data/                    # Runtime data (gitignored)
-│   ├── xylolabs-kb.db       # SQLite database
-│   └── attachments/         # Downloaded attachment files
+│   └── xylolabs-kb.db       # SQLite database
 ├── .env.example             # Template environment configuration
 ├── .gitignore
 ├── Dockerfile               # Multi-stage build

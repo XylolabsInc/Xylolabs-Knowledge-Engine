@@ -34,7 +34,7 @@
 │                         │                                     │    │
 │                  ┌──────▼──────┐                              │    │
 │                  │ Attachment  │                              │    │
-│                  │  Manager   │                              │    │
+│                  │ (not wired) │                              │    │
 │                  └─────────────┘                              │    │
 │                         └──────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────────────────┘
@@ -105,11 +105,10 @@ Implements `kb.Connector` for Notion. Polling-only.
 
 ### `internal/attachment`: Attachment manager
 
-Downloads files from authenticated source URLs and stores them locally under `ATTACHMENT_PATH/{source}/{documentID}/{filename}`.
+A download helper that no other package imports. The indexing pipeline keeps no attachment files and does not use `ATTACHMENT_PATH`; connectors record attachment metadata only (name, MIME type, size, source URL), so `LocalPath` stays empty. `Handler.Download` stores a fetched file under `{base path}/{first 8 characters of the document ID}/{YYYY-MM}/{filename}`.
 
 Handles:
 - Authorization headers (Slack requires `Authorization: Bearer <token>`, Google requires OAuth token)
-- Deduplication: checks if `Attachment.LocalPath` already exists before re-downloading
 - MIME type detection when the source provides none
 - File size accounting for stats
 
@@ -317,10 +316,8 @@ Storage.UpsertDocument(doc)
     ▼
 (optional) Attachment URLs in message
     │
-internal/attachment Manager.Download(url, token)
-    │
-    └── write to ATTACHMENT_PATH/slack/{docID}/{filename}
-        Storage.UpsertAttachment(att)
+    └── Storage.UpsertAttachment(att)
+        (metadata row only: the file itself is not stored)
 ```
 
 ### Periodic Google/Notion sync
@@ -460,10 +457,7 @@ Connector receives document with attachments
     ├── Document.Attachments[0].MimeType
     │
     ▼
-internal/attachment Manager.Download(url, token)
-    │
-    └── write to ATTACHMENT_PATH/slack/{docID}/{filename}
-        Storage.UpsertAttachment(att)
+Download the file into memory (the file is not stored)
     │
     ▼
 (optional) Content extraction
@@ -471,7 +465,7 @@ internal/attachment Manager.Download(url, token)
     ├── Determine file type from MIME type or extension
     │
     ▼
-internal/extractor.Extract(filepath, mimeType)
+internal/extractor ExtractFromBytes(data, mimeType, filename)
     │
     ├── (if PDF) → PDF text extraction → extracted_text
     ├── (if image) → Gemini vision → description → extracted_text
@@ -481,7 +475,7 @@ internal/extractor.Extract(filepath, mimeType)
     ▼
 Append to document
     │
-    ├── Document.Content += "\n\n[Extracted from " + filename + "]\n" + extracted_text
+    ├── Document.Content += "\n\n---\nAttached: " + filename + "\n" + extracted_text
     │
     ▼
 Storage.UpsertDocument(doc)
@@ -621,7 +615,7 @@ Storage errors during upsert are returned to the connector as wrapped errors. Th
 
 ### Attachment download errors
 
-Failed downloads are logged and the `Attachment` record is still written to the database with an empty `LocalPath`. This allows retrying downloads without re-indexing the parent document.
+The Slack and Discord connectors download attachment bytes into memory only to extract text, and keep no copy. A file that cannot be downloaded or extracted is skipped. The document and its `Attachment` record are still written, and `LocalPath` is always empty.
 
 ### Shutdown errors
 
@@ -640,5 +634,3 @@ Each connector maintains its own rate limiter:
 | Notion | 3 req/sec | Token bucket |
 
 Only the Gemini client (`internal/gemini/client.go`) reads the `Retry-After` header, and its retry loop never applies the value: on a `429` or 5xx response it makes up to three attempts and waits 1 s, then 2 s, between them. The Slack, Google and Notion connectors have no `Retry-After` handling of their own; each waits on a local rate limiter before its calls.
-
-Attachment downloads are rate-limited separately from API calls at 5 concurrent downloads per source.

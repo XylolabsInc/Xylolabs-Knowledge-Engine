@@ -272,7 +272,7 @@ NOTION_ROOT_PAGES=abc123,def456
 
 ```bash
 # Create data directory
-mkdir -p data/attachments
+mkdir -p data
 
 # Start the service
 ./bin/xylolabs-kb
@@ -440,9 +440,8 @@ Double-check the page ID from the URL. Notion page URLs end in a hyphenated titl
 
 ### High disk usage
 
-Check `ATTACHMENT_PATH`: all file attachments are stored locally. To reduce disk usage:
+The indexing pipeline keeps no attachment files on disk (`ATTACHMENT_PATH` is read but not used), so the SQLite database at `DB_PATH` holds the indexed content. To reduce disk usage:
 - Set `GOOGLE_DRIVE_FOLDERS` to index only specific folders
-- Implement a retention policy by periodically deleting old attachment files and clearing their `local_path` in the database
 
 ### Database locked errors
 
