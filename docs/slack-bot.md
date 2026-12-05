@@ -212,7 +212,7 @@ For Notion write operations, the integration needs **Insert content** and **Upda
 
 Once the bot replies in a thread, subsequent messages in that thread are handled without an @mention. The bot uses a dual-cache system:
 
-1. **Positive cache**: threads where the bot has already replied (in-memory, no expiration)
+1. **Positive cache**: threads where the bot has already replied (in-memory, no time-based expiration; every 10 minutes, if it holds more than 1,000 threads, half of its entries are dropped)
 2. **Negative cache**: threads confirmed not involving the bot (5-minute TTL)
 3. **API fallback**: on cache miss, queries Slack API for bot messages in the thread
 
