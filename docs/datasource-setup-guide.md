@@ -353,7 +353,7 @@ The Slack workspace has been deactivated, or the bot was uninstalled. Reinstall 
 |--------|----------|---------|
 | Service Account + Domain-Wide Delegation | Entire Google Workspace org; server-to-server; no interactive login | Google Workspace admin access for delegation setup |
 | Service Account + manual sharing | Specific folders shared explicitly with the bot | No admin access needed; must share each folder manually |
-| OAuth2 (personal credentials) | Individual user's Drive; development/testing | Interactive browser login on first run |
+| OAuth2 (personal credentials) | Individual user's Drive; development/testing | A token file created outside xylolabs-kb, which has no consent flow |
 
 ---
 
@@ -537,7 +537,7 @@ Before creating OAuth credentials, you must configure the OAuth consent screen t
 
 7. Click **Update**, then **Save and Continue**.
 
-8. On the "Test users" page (shown only for External apps): click **+ Add Users** and add your own Google account email. This allows your account to complete the OAuth flow even though the app is not yet published. Click **Save and Continue**.
+8. On the "Test users" page (shown only for External apps): click **+ Add Users** and add your own Google account email. This allows your account to approve the consent screen when you create the token, even though the app is not yet published. Click **Save and Continue**.
 
 9. Click **Back to Dashboard**.
 
@@ -561,27 +561,17 @@ Before creating OAuth credentials, you must configure the OAuth consent screen t
    chmod 600 /path/to/xylolabs-kb/credentials.json
    ```
 
-**Part 3: Complete the OAuth Flow on First Run**
+**Part 3: Provide the Token File**
 
-1. Start xylolabs-kb with `GOOGLE_ENABLED=true` and `GOOGLE_CREDENTIALS_FILE` pointing to your credentials file.
+xylolabs-kb has no consent flow. It never prints an authorization URL, never exchanges a code and never writes `GOOGLE_TOKEN_FILE`. With OAuth2 credentials it only reads a token file that already exists.
 
-2. On first startup, the Google connector will print a URL to the console:
-   ```
-   INFO google auth required url=https://accounts.google.com/o/oauth2/auth?client_id=...
-   ```
+1. Create the token outside xylolabs-kb. Use the OAuth client from `GOOGLE_CREDENTIALS_FILE`, because the service refreshes the token with that client's ID and secret. Sign in with the Google account whose Drive you want to index, approve the consent screen you configured in Part 1, and save the token as JSON that decodes into the `oauth2.Token` type of `golang.org/x/oauth2`.
 
-3. Open that URL in a browser. Sign in with the Google account whose Drive you want to index.
+2. Set `GOOGLE_CREDENTIALS_FILE` to the credentials file from Part 2 and `GOOGLE_TOKEN_FILE` to the token file (default: `./token.json`).
 
-4. Click through the consent screen, reviewing the permissions. Click **Allow**.
+3. Start xylolabs-kb. It reads the token file when it starts. The token auto-refreshes using the refresh token stored in this file.
 
-5. Your browser will attempt to redirect to `localhost` (this redirect will fail in the browser, which is expected for Desktop app credentials). Copy the full URL from the browser's address bar. It looks like:
-   ```
-   http://localhost/?code=4/0AbCdEfGh...&scope=...
-   ```
-
-6. Paste just the `code` value back into the terminal if the bot is waiting for it interactively, or set up the token exchange as described in the `internal/google/` connector source.
-
-7. The token is saved to `GOOGLE_TOKEN_FILE` (default: `./token.json`) and reused on all subsequent runs. The token auto-refreshes using the refresh token stored in this file.
+4. If the token file is missing or cannot be parsed, the Google connector does not start. The log shows `failed to initialize google connector` and the other connectors keep running.
 
 ---
 
@@ -623,7 +613,7 @@ GOOGLE_ENABLED=true
 # - For OAuth2: the downloaded client_secret_*.json file
 GOOGLE_CREDENTIALS_FILE=./credentials.json
 
-# Path where OAuth2 token is cached (after the interactive auth flow).
+# Path to an existing OAuth2 token file (JSON). The service only reads it.
 # Not used for service accounts.
 GOOGLE_TOKEN_FILE=./token.json
 
@@ -688,14 +678,14 @@ curl http://localhost:8080/stats
 Possible causes:
 - The required API (Drive, Docs, or Sheets) is not enabled in Google Cloud Console. Return to step 2.2 and enable all required APIs.
 - For service accounts: domain-wide delegation is not yet propagated (can take up to 10 minutes after setup in Admin Console).
-- For OAuth2: the user who completed the consent flow does not have access to the file or folder being requested.
+- For OAuth2: the account you signed in with when you created the token does not have access to the file or folder being requested.
 - The service account was not shared on the specific file/folder (if not using domain-wide delegation).
 
 **"Error 401: Invalid Credentials" or "invalid_grant"**
 
-For OAuth2: the token file (`GOOGLE_TOKEN_FILE`) is stale, corrupted, or the refresh token has been revoked. Delete the token file and restart the bot to trigger a new OAuth flow:
+For OAuth2: the token file (`GOOGLE_TOKEN_FILE`) is stale, corrupted, or the refresh token has been revoked. xylolabs-kb has no OAuth flow to trigger and never writes this file. Replace it with a new token created outside xylolabs-kb and restart the bot:
 ```bash
-rm ./token.json
+cp /path/to/new-token.json ./token.json
 ./bin/xylolabs-kb
 ```
 
@@ -707,7 +697,7 @@ The file ID stored in the bot's database no longer exists in Drive (it was delet
 
 **"insufficientPermissions" when accessing Docs content**
 
-The `documents.readonly` scope is not in the domain-wide delegation scope list, or the OAuth2 credentials do not include it. Return to step 2.3 Part 4 or step 2.4 Part 1 and add the scope. For OAuth2 you will also need to re-run the consent flow after adding the scope.
+The `documents.readonly` scope is not in the domain-wide delegation scope list, or the OAuth2 credentials do not include it. Return to step 2.3 Part 4 or step 2.4 Part 1 and add the scope. For OAuth2 you will also need to create the token file again with the new scope included.
 
 **OAuth2 consent screen shows `This app isn't verified`**
 
@@ -1167,7 +1157,7 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 | `SLACK_CHANNELS` | No | Channel IDs to monitor (empty = all) | `C01ABC123,C02DEF456` | Channel URL or `/invite` flow |
 | `GOOGLE_ENABLED` | No | Enable Google Workspace connector | `false` | n/a |
 | `GOOGLE_CREDENTIALS_FILE` | Yes (if Google enabled) | Path to credentials JSON | `./credentials.json` | Google Cloud Console → Credentials → Download |
-| `GOOGLE_TOKEN_FILE` | No | OAuth2 token cache path | `./token.json` | n/a (auto-created on first OAuth flow) |
+| `GOOGLE_TOKEN_FILE` | Yes (OAuth2 credentials only) | Path to the OAuth2 token file | `./token.json` | n/a (create it outside xylolabs-kb, which only reads it) |
 | `GOOGLE_SYNC_INTERVAL` | No | Polling interval for Drive changes | `5m` | n/a |
 | `GOOGLE_DRIVE_FOLDERS` | No | Folder IDs to index (empty = all) | `1BxiMV...` | Drive folder URL: last segment |
 | `NOTION_ENABLED` | No | Enable Notion connector | `false` | n/a |

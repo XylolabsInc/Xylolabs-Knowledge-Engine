@@ -92,7 +92,7 @@ Implements `kb.Connector` for Google Workspace. Polling-only (no push channel).
 5. For other file types (PDFs, images, Office docs): downloads and extracts content via the Extractor
 6. Syncs Google Calendar events (past 90 days to next 90 days) across all accessible calendars, including attendees, location, and description
 
-Auth auto-detects credential type from the JSON file: service account keys use JWT, OAuth2 credentials use token-based flow with cached tokens.
+Auth auto-detects credential type from the JSON file: service account keys use JWT, and OAuth2 credentials use the token read from `GOOGLE_TOKEN_FILE`. The service has no consent flow and never writes that file.
 
 ### `internal/notion`: Notion connector
 

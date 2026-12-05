@@ -72,7 +72,7 @@ Set up Xylolabs Knowledge Engine from https://github.com/xylolabsinc/Xylolabs-Kn
 7. Verify: curl http://localhost:8080/health should return {"status":"ok"}
 
 The Slack bot is the main interface. Once running, @mention the bot in Slack to ask questions.
-For Google Workspace: the bot needs OAuth2 consent on first run — watch stdout for the auth URL.
+For Google Workspace with OAuth2 credentials, also ask me for a token file and set GOOGLE_TOKEN_FILE to its path. The service has no consent flow and only reads that file. A service account key needs no token file.
 For Docker deployment: `make docker` instead of steps 5-6.
 Read docs/datasource-setup-guide.md for detailed credential setup per provider.
 ```
@@ -104,7 +104,7 @@ Open `.env` and fill in the credentials for the connectors you want to enable. C
 |-----------|---------------------|-------------|
 | **Slack** | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` | [Slack setup](docs/datasource-setup-guide.md) |
 | **Discord** | `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` | [Discord setup](#discord) |
-| **Google Workspace** | `GOOGLE_CREDENTIALS_FILE` (OAuth2 JSON on disk) | [Google setup](docs/datasource-setup-guide.md) |
+| **Google Workspace** | `GOOGLE_CREDENTIALS_FILE` (a service account key, or OAuth2 client JSON plus a token file at `GOOGLE_TOKEN_FILE`) | [Google setup](docs/datasource-setup-guide.md) |
 | **Notion** | `NOTION_API_KEY` | [Notion setup](docs/datasource-setup-guide.md) |
 | **Gemini AI** (for bot) | `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/) |
 
@@ -662,7 +662,7 @@ The connector supports both **OAuth2** (for user-delegated access) and **Service
 2. Enable the **Google Drive API**, **Google Docs API**, and **Google Sheets API**
 3. Under **APIs & Services > Credentials**, create an OAuth 2.0 Client ID (Desktop application)
 4. Download the credentials JSON and set `GOOGLE_CREDENTIALS_FILE` to its path
-5. The service reads the OAuth2 token from `GOOGLE_TOKEN_FILE`
+5. Create the OAuth2 token outside the service and save it at `GOOGLE_TOKEN_FILE`. The service only reads that file and has no consent flow
 
 **Setup steps (Service Account):**
 
