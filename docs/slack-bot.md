@@ -327,12 +327,10 @@ A restart or deploy waits for a submission that is already running (up to about 
 
 ```
 User: @xylolabs-kb How do I deploy the API to production?
-Bot:  Based on our knowledge base, the deployment process involves...
+Bot:  The deployment process involves...
       [detailed response grounded in KB content]
 
-      Sources:
-      - Deployment Runbook (Notion)
-      - DevOps Handbook (Google Docs)
+      You can check it here: <URL|Original Document>
 ```
 
 ### Direct Message
