@@ -133,7 +133,7 @@ The **Slack bot is the main interface**. @mention it in any channel or send it a
 
 All configuration is via environment variables. Copy `.env.example` to `.env`.
 
-Connectors are auto-enabled based on credential presence: there are no explicit `*_ENABLED` flags.
+Connectors are auto-enabled based on credential presence: there are no `SLACK_ENABLED`, `GOOGLE_ENABLED`, `NOTION_ENABLED` or `DISCORD_ENABLED` flags. The only `*_ENABLED` setting the service reads is `DAOUOFFICE_ENABLED`; the DaouOffice plugin also needs a running bot and a valid `PLUGIN_SECRET_KEY` (see [Plugins](#plugins)).
 
 ### General
 
