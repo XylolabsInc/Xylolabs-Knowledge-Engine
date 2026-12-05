@@ -145,7 +145,7 @@ Responsibilities:
 - Load knowledge context from the markdown KB repo via `kbrepo.Reader`
 - Build Gemini prompt with KB context + user question + attachment content
 - Call Gemini API with function declarations to generate grounded responses
-- Execute tool calls (Google Drive write, Notion write) in a multi-turn loop (up to six rounds, with a forced no-tools final call when the model is still tool-calling at the limit)
+- Execute tool calls (Google Drive write, Notion write) in a multi-turn loop (up to 13 rounds, with a forced no-tools final call when the model is still tool-calling at the limit)
 - Post replies to Slack threads or DMs
 - Default response language is English (the built-in system prompt tells the model to reply in the language the user writes in; the repo's `system-prompt.txt`, which `scripts/deploy.sh` uploads and `SYSTEM_PROMPT_FILE` can load, makes Korean the default instead)
 
@@ -425,7 +425,7 @@ internal/gemini Client
             ▼
         Append tool call + results to conversation
             │
-            └── Re-call Gemini with results (up to six rounds)
+            └── Re-call Gemini with results (up to 13 rounds)
                     │
                     ├── Final text response
                     │
