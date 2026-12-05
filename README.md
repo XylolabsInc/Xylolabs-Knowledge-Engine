@@ -102,7 +102,7 @@ Open `.env` and fill in the credentials for the connectors you want to enable. C
 | Connector | Required Credentials | Setup Guide |
 |-----------|---------------------|-------------|
 | **Slack** | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` | [Slack setup](docs/datasource-setup-guide.md) |
-| **Discord** | `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` | [Discord setup](#discord) |
+| **Discord** | `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` | [Discord setup](docs/datasource-setup-guide.md#4-discord-setup) |
 | **Google Workspace** | `GOOGLE_CREDENTIALS_FILE` (a service account key, or OAuth2 client JSON plus a token file at `GOOGLE_TOKEN_FILE`) | [Google setup](docs/datasource-setup-guide.md) |
 | **Notion** | `NOTION_API_KEY` | [Notion setup](docs/datasource-setup-guide.md) |
 | **Gemini AI** (for bot) | `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/) |
