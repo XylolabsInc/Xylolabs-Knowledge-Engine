@@ -712,8 +712,8 @@ Notion integrations are **internal** (private to your workspace) and use a singl
    - **Read content** (required to read page content)
    - **Read comments** (optional)
    - **Read user information including email addresses** (optional; include for author attribution)
-   - **Insert content**: leave unchecked (the connector only reads, never writes)
-   - **Update content**: leave unchecked
+   - **Insert content**: leave unchecked for indexing only (the sync only reads). Check it if the bot should create or append to Notion pages, because `create_notion_page` and `update_notion_page` use the same `NOTION_API_KEY`
+   - **Update content**: leave unchecked for indexing only. Check it together with **Insert content** if the bot should write to Notion
    - **No user information** / **No email addresses**: leave unchecked if you want author info
 
 5. Click **Submit** at the bottom.
@@ -1165,7 +1165,7 @@ The `.env` file is for local development. For production:
 
 - **Slack**: Only add the scopes you use. If the bot does not need to answer direct messages, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
 - **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. xylolabs-kb only sends mail through Gmail and never reads it, so `gmail.readonly` is not needed. Share only the Drive folders you want indexed with the service account. `GOOGLE_DRIVE_FOLDERS` limits only the full sync that runs when no cursor is saved (the first sync). The change syncs after it have no folder filter.
-- **Notion**: Enable only "Read content". Add "Read user information" only if you need author attribution.
+- **Notion**: For indexing only, enable "Read content". Add "Read user information" only if you need author attribution. Add "Insert content" and "Update content" only if the bot should create or append to Notion pages.
 - **Discord**: Only grant the bot permissions it needs. For read-only indexing, omit **Send Messages**, **Add Reactions**, and **Attach Files** if those features are not used. Disable **SERVER MEMBERS INTENT** if user name resolution is not required.
 
 ### Rotate tokens periodically

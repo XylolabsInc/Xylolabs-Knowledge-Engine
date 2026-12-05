@@ -678,7 +678,7 @@ The connector supports both **OAuth2** (for user-delegated access) and **Service
 **Setup steps:**
 
 1. Go to [notion.so/my-integrations](https://www.notion.so/my-integrations) and click **New integration**
-2. Give it a name, select your workspace, and set **Capabilities** to read content
+2. Give it a name, select your workspace, and set **Capabilities** to read content (also enable insert content and update content if the bot should create or append to Notion pages)
 3. Copy the **Internal Integration Token** (`ntn_...`) and set `NOTION_API_KEY`
 4. For each page or database you want indexed, open it in Notion, click **...** (top right), go to **Connections**, and add your integration
 5. Set `NOTION_ROOT_PAGES` to a comma-separated list of the root page IDs you want crawled

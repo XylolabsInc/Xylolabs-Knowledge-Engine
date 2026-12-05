@@ -165,6 +165,7 @@ Skip this section if you do not need Notion indexing. Notion stays off unless `N
 3. Name it (e.g., `xylolabs-kb`), select your workspace
 4. Under **Capabilities**, enable:
    - **Read content**
+   - **Insert content** and **Update content** (optional; only if the bot should create or append to Notion pages)
 5. Click **Submit**
 6. Copy the **Internal Integration Token** (starts with `ntn_`). This is your `NOTION_API_KEY`
 
