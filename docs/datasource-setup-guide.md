@@ -634,14 +634,16 @@ If you see errors, check the troubleshooting section below.
 
 **Step 3: Verify via the API**
 
+With `CONSOLE_PASSWORD` set, the `/api/v1/` routes answer 401 to a request without a console session unless it comes directly from a loopback address.
+
 ```bash
-curl "http://localhost:8080/search?q=test&source=google&limit=1"
+curl "http://localhost:8080/api/v1/search?q=test&source=google&limit=1"
 ```
 
 If documents appear with `"source": "google"`, the connector is working.
 
 ```bash
-curl http://localhost:8080/stats
+curl http://localhost:8080/api/v1/stats
 # Check documents_by_source.google is greater than 0
 ```
 
@@ -889,8 +891,8 @@ INFO sync complete source=notion documents_indexed=NNN duration_ms=NNN
 Then verify via the search API:
 
 ```bash
-curl "http://localhost:8080/search?q=test&source=notion&limit=1"
-curl http://localhost:8080/stats
+curl "http://localhost:8080/api/v1/search?q=test&source=notion&limit=1"
+curl http://localhost:8080/api/v1/stats
 # Check documents_by_source.notion is greater than 0
 ```
 
@@ -1078,8 +1080,8 @@ INFO sync complete source=discord documents_indexed=NNN duration_ms=NNN
 Then verify via the search API:
 
 ```bash
-curl "http://localhost:8080/search?q=test&source=discord&limit=1"
-curl http://localhost:8080/stats
+curl "http://localhost:8080/api/v1/search?q=test&source=discord&limit=1"
+curl http://localhost:8080/api/v1/stats
 # Check documents_by_source.discord is greater than 0
 ```
 

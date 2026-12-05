@@ -448,10 +448,12 @@ The text after the colon is the error returned by the Gemini client.
 - Search query isn't matching documents well
 
 **Solution:**
-1. Check what's in the KB: `curl http://localhost:8080/stats | jq '.total_documents'`
-2. Test search manually: `curl "http://localhost:8080/search?q=your+question&limit=5"`
+1. Check what's in the KB: `curl http://localhost:8080/api/v1/stats | jq '.total_documents'`
+2. Test search manually: `curl "http://localhost:8080/api/v1/search?q=your+question&limit=5"`
 3. If results are irrelevant, add more detailed documentation to Slack/Google/Notion
 4. Use more specific question phrases
+
+With `CONSOLE_PASSWORD` set, the routes in steps 1 and 2 answer 401 to a request without a console session unless it comes directly from a loopback address. Under Docker Compose, run curl inside the container: `docker compose exec xylolabs-kb curl -s http://localhost:8080/api/v1/stats`.
 
 ### "Gemini Vision isn't processing my image"
 
