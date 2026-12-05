@@ -181,11 +181,11 @@ Install the app to your workspace to generate the Bot User OAuth Token.
 
 ### 1.6 Inviting the Bot to Channels
 
-The bot can only read messages from channels it has been invited to. Installing the app does not grant it access to any channels.
+The connector joins public channels on its own. Each sync joins every public channel the bot is not in, except archived ones, and the `channel_created` event joins a new channel right away. Both need the `channels:join` scope. The connector does not join private channels, so invite the bot to each private channel you want indexed. To invite it:
 
 1. Open Slack (the desktop or web app, not the API configuration site).
 
-2. Navigate to the channel you want the bot to index. Click on the channel name in the left sidebar.
+2. Navigate to the private channel you want the bot to index. Click on the channel name in the left sidebar.
 
 3. In the message input box at the bottom of the channel, type:
    ```
@@ -195,7 +195,7 @@ The bot can only read messages from channels it has been invited to. Installing 
 
 4. Press Enter. Slack will confirm the bot has been invited with a message like "Xylolabs KB Bot has joined the channel."
 
-5. Repeat for every channel you want indexed.
+5. Repeat for every private channel you want indexed.
 
 **Which channels are indexed:** `SLACK_CHANNELS` is not read, and no other setting limits the channels. Each sync lists every channel that `conversations.list` returns, public and private, archived ones included, and tries to read the history of each one. The read fails for a channel the bot is not a member of, and the sync logs a warning and moves on. The real-time listener indexes the channel messages the bot receives. A private channel is indexed only if the bot has been invited to it.
 
@@ -282,7 +282,7 @@ If you see `ERROR` lines mentioning Slack, the error message will indicate which
 
 **"not_in_channel" errors during sync**
 
-The bot was not invited to a channel it is attempting to read. In the Slack app, go to the channel and type `/invite @YourBotName`.
+The bot is not a member of a channel the sync is attempting to read. The sync joins public channels itself, except archived ones, so for a public channel that is not archived, make sure the `channels:join` scope was added (the sync logs a failed join only at debug level). For a private channel, go to the channel in the Slack app and type `/invite @YourBotName`.
 
 **Socket Mode connection drops immediately on startup**
 
