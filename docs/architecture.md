@@ -78,7 +78,7 @@ Two modes run concurrently:
 
 **DM event filtering:** Slack can deliver `message.im` events for DM channels the bot is not a participant in. Replying to those returns `channel_not_found` and the user sees no reply. The connector keeps two in-memory caches, `accessibleIMs` (positive, populated from `conversations.list?types=im` at startup and every 10 minutes) and `deniedIMs` (negative, 1-hour TTL), and checks them in `imAccessible()` before routing a DM event to the bot handler. On cache miss it falls back to a single `conversations.info` call and caches the verdict. Events from unreachable DMs are dropped before any Gemini round-trip.
 
-Message threading: reply documents set `ParentID` to the root message's internal document ID.
+Message threading: reply documents set `ParentID` to the root message's `SourceID`, `<channel_id>-<thread_ts>`, not to its generated document `ID`.
 
 ### `internal/google`: Google Workspace connector
 

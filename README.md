@@ -306,7 +306,7 @@ curl "http://localhost:8080/api/v1/search?q=deployment+runbook&source=notion&lim
   "query": "deployment runbook",
   "results": [
     {
-      "id": "doc_abc123",
+      "id": "6dabf1123c5639f9150377b4cbc7c25e",
       "source": "notion",
       "title": "Deployment Runbook",
       "snippet": "...the <b>deployment runbook</b> covers all production steps...",
@@ -351,7 +351,7 @@ GET /api/v1/documents/{id}
 ```
 
 ```bash
-curl http://localhost:8080/api/v1/documents/doc_abc123
+curl http://localhost:8080/api/v1/documents/6dabf1123c5639f9150377b4cbc7c25e
 ```
 
 ### Sources
@@ -698,10 +698,10 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | TEXT PRIMARY KEY | Internal UUID |
+| `id` | TEXT PRIMARY KEY | 32-character hex ID: the first 16 bytes of the SHA-256 of `source:source_id` |
 | `source` | TEXT | `slack`, `discord`, `google`, or `notion` |
 | `source_id` | TEXT | Original ID in the source system |
-| `parent_id` | TEXT | Parent document ID (for threads/hierarchy) |
+| `parent_id` | TEXT | `source_id` of the parent message, set on Slack and Discord replies only: `<channel_id>-<thread_ts>` (Slack) or `<channel_id>-<message_id>` (Discord) |
 | `title` | TEXT | Document title or message preview |
 | `content` | TEXT | Full text content |
 | `content_type` | TEXT | `message`, `file`, `page`, `document`, `spreadsheet` |
@@ -719,7 +719,7 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | TEXT PRIMARY KEY | Internal UUID |
+| `id` | TEXT PRIMARY KEY | 32-character hex ID: the first 16 bytes of the SHA-256 of `source:source_url`, using the document's `source` |
 | `document_id` | TEXT | FK to `documents.id` |
 | `filename` | TEXT | Original filename |
 | `mime_type` | TEXT | MIME type |
