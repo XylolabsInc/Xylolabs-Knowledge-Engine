@@ -4,7 +4,7 @@
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
-[![Build](https://img.shields.io/badge/Build-Passing-brightgreen?style=for-the-badge)](.)
+[![Build](https://img.shields.io/github/actions/workflow/status/XylolabsInc/Xylolabs-Knowledge-Engine/ci.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine/actions/workflows/ci.yml)
 
 An always-on service that ingests Slack messages, Discord messages, Google Workspace documents, and Notion pages into a single searchable knowledge base, with chat bots for Slack and Discord that answer questions grounded in your organization's data.
 
