@@ -389,7 +389,7 @@ Google APIs must be explicitly enabled before your credentials can call them.
 | **Google Docs API** | Export Google Docs to plain text for full-text indexing |
 | **Google Sheets API** | Export Google Sheets content to text/CSV for indexing |
 | **Google Slides API** | (Optional) Export Google Slides to text if you want presentation content indexed |
-| **Gmail API** | (Optional) Read Gmail messages if email indexing is desired |
+| **Gmail API** | (Optional) Used only by the bot's `send_email` tool to send mail. xylolabs-kb does not read or index Gmail |
 
 3. After enabling each API, use the browser's back button to return to the API Library and search for the next one.
 
@@ -482,9 +482,9 @@ This step requires Google Workspace super-admin access. This is the step that al
 https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/spreadsheets
 ```
 
-If you also want Gmail and Slides:
+If you also want the `send_email` tool and Slides:
 ```
-https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/spreadsheets,https://www.googleapis.com/auth/gmail.readonly,https://www.googleapis.com/auth/presentations
+https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/spreadsheets,https://www.googleapis.com/auth/gmail.send,https://www.googleapis.com/auth/presentations
 ```
 
 | Scope | What it allows |
@@ -492,7 +492,7 @@ https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,
 | `drive` | List all files in Drive, read file metadata, download file content, and create, change, share and delete files. This is the primary scope for Drive indexing. |
 | `documents` | Read and edit the content of Google Docs. |
 | `spreadsheets` | Read and write the cell values and structure of Google Sheets. |
-| `gmail.readonly` | Read email messages, threads, labels, and attachments. Only include this if you intend to index email. |
+| `gmail.send` | Send email with the `send_email` tool. xylolabs-kb never reads Gmail messages. |
 | `presentations` | Read and edit the slide content of Google Slides presentations. |
 
 7. Click **Authorize**.
@@ -538,7 +538,7 @@ Before creating OAuth credentials, you must configure the OAuth consent screen t
    - `https://www.googleapis.com/auth/calendar`
    - `https://www.googleapis.com/auth/tasks`
 
-   (Add `gmail.readonly` if needed.)
+   (Add `https://www.googleapis.com/auth/gmail.send` if the bot should send email with `send_email`.)
 
 7. Click **Update**, then **Save and Continue**.
 
@@ -1205,7 +1205,7 @@ The `.env` file is for local development. For production:
 ### Principle of least privilege
 
 - **Slack**: Only add the scopes you use. If you do not need to index DMs, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
-- **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. Add `gmail.readonly` only if email indexing is required. Use folder-level sharing (`GOOGLE_DRIVE_FOLDERS`) rather than organization-wide access when possible.
+- **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. xylolabs-kb only sends mail through Gmail and never reads it, so `gmail.readonly` is not needed. Use folder-level sharing (`GOOGLE_DRIVE_FOLDERS`) rather than organization-wide access when possible.
 - **Notion**: Enable only "Read content". Add "Read user information" only if you need author attribution.
 - **Discord**: Only grant the bot permissions it needs. For read-only indexing, omit **Send Messages**, **Add Reactions**, and **Attach Files** if those features are not used. Disable **SERVER MEMBERS INTENT** if user name resolution is not required.
 
