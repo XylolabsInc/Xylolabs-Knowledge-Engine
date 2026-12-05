@@ -95,6 +95,12 @@ last_updated: "YYYY-MM-DD"
 | [YYYY-MM-DD](./YYYY-MM-DD.md) | topic1, topic2 | [One-line highlight] |
 ```
 
+### Discord Daily Digests and Channel Index
+
+Paths: `discord/channels/{channel-name}/{YYYY-MM-DD}.md` and `discord/channels/{channel-name}/README.md`
+
+Same formats as the Slack Daily Digests and Channel Index above, with `source: discord` in the digest frontmatter.
+
 ### Weekly Summary
 
 Path: `indexes/weekly/{YYYY}-W{WW}.md`
@@ -242,11 +248,11 @@ SKIP these entirely (do NOT include in digests or counts):
 - Include numbers and dates when available
 
 ### Index Maintenance
-**CRITICAL: MERGE, NEVER OVERWRITE.** When updating index files (slack/README.md, indexes/*.md, google/README.md, notion/README.md, channel README.md files), you MUST read the existing file first and MERGE new entries into it. Never rewrite an index from scratch with only the current batch's data. Preserve all existing channel entries, topic entries, people entries, and keyword entries. Only ADD new entries or UPDATE existing ones. If processing a batch for channel X, do not remove channels Y and Z from the Slack README.
+**CRITICAL: MERGE, NEVER OVERWRITE.** When updating index files (slack/README.md, discord/README.md, indexes/*.md, google/README.md, notion/README.md, channel README.md files), you MUST read the existing file first and MERGE new entries into it. Never rewrite an index from scratch with only the current batch's data. Preserve all existing channel entries, topic entries, people entries, and keyword entries. Only ADD new entries or UPDATE existing ones. If processing a batch for channel X, do not remove channels Y and Z from the Slack README.
 
 After processing documents, update ALL index files:
-1. `slack/channels/{channel}/README.md`: channel index with recent activity table
-2. `slack/README.md`: master Slack index with all channels
+1. `slack/channels/{channel}/README.md` and `discord/channels/{channel}/README.md`: channel index with recent activity table
+2. `slack/README.md` and `discord/README.md`: master index of each source with all its channels
 3. `indexes/topics.md`: topic index (create/update entries)
 4. `indexes/people.md`: people index (create/update entries)
 5. `indexes/keywords.md`: keywords index (create/update entries)
@@ -270,5 +276,5 @@ After processing documents, update ALL index files:
 2. When updating an existing daily digest, merge new messages maintaining chronological order
 3. For Google/Notion docs, overwrite if the source was updated
 4. All dates in frontmatter must be ISO 8601 (YYYY-MM-DDTHH:MM:SSZ)
-5. Channel names in file paths should match the Slack channel name exactly (preserve Korean)
+5. Use lowercase, hyphenated Slack or Discord channel names in file paths; preserve Korean letters
 6. Keep the Discussion Thread section as the detailed record; summaries are for quick scanning
