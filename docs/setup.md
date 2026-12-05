@@ -140,24 +140,22 @@ Best for indexing a personal or small team workspace.
 
 ### 3c. Option B: Service Account (domain-wide delegation)
 
-Best for indexing an entire Google Workspace organization.
+Best for a server-to-server setup with no interactive login. Domain-wide delegation applies only to Calendar, Tasks and Gmail (`GOOGLE_IMPERSONATE_EMAIL`). Drive, Docs, Sheets and Slides run as the service account itself.
 
 1. Go to **IAM & Admin > Service Accounts**
 2. Click **Create Service Account**, give it a name, and click **Done**
 3. Click the service account, go to **Keys**, click **Add Key > Create new key**, choose JSON, and download the file
-4. In **Google Workspace Admin Console**, go to **Security > API Controls > Domain-wide delegation**
-5. Click **Add new**, enter the service account's **Client ID**, and add these scopes:
+4. To use `GOOGLE_IMPERSONATE_EMAIL`, go to **Security > API Controls > Domain-wide delegation** in the **Google Workspace Admin Console**
+5. Click **Add new**, enter the service account's **Client ID**, and add the scopes the impersonated clients request:
    ```
-   https://www.googleapis.com/auth/drive,
-   https://www.googleapis.com/auth/documents,
-   https://www.googleapis.com/auth/spreadsheets,
-   https://www.googleapis.com/auth/presentations,
    https://www.googleapis.com/auth/calendar,
    https://www.googleapis.com/auth/tasks,
    https://www.googleapis.com/auth/gmail.send
    ```
 6. Set `GOOGLE_CREDENTIALS_FILE` to the path of the service account JSON key file
 7. Leave `GOOGLE_TOKEN_FILE` unset (service accounts do not use token files)
+8. Share the Drive folders you want indexed with the `client_email` address in the key file. Drive requests run as the service account itself, with or without delegation.
+9. Set `GOOGLE_IMPERSONATE_EMAIL` to the Workspace user the Calendar, Tasks and Gmail clients act as. The `send_email` tool needs it.
 
 ---
 
@@ -261,6 +259,8 @@ GOOGLE_CREDENTIALS_FILE=./credentials.json
 GOOGLE_TOKEN_FILE=./token.json
 GOOGLE_SYNC_INTERVAL=5m    # Code default: 15m; .env.example overrides to 5m
 GOOGLE_DRIVE_FOLDERS=  # leave empty for all accessible
+# Workspace user for Calendar, Tasks and Gmail (service account credentials only). The send_email tool needs it.
+GOOGLE_IMPERSONATE_EMAIL=
 
 # Notion (optional)
 NOTION_ENABLED=false
@@ -433,7 +433,7 @@ The OAuth token has expired or been revoked. The service has no consent flow and
 
 ### Google: "insufficientPermissions"
 
-The OAuth2 scopes or service account domain-wide delegation scopes do not include all required APIs. Review step 3 and ensure Drive, Docs, and Sheets APIs are all enabled and scoped.
+The scope for the failing call is missing. With a service account, Drive, Docs, Sheets and Slides use the scopes in `GOOGLE_SCOPES` and no delegation; only the Calendar, Tasks and Gmail clients use the delegation entry from Option B. With OAuth2, the token must include the scope. Also make sure the API for that call is enabled (step 3b).
 
 ### Notion: pages not being indexed
 

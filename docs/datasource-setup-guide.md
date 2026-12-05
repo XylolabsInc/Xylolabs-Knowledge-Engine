@@ -22,7 +22,7 @@ xylolabs-kb connects to Slack, Google Workspace, Notion, and Discord, and each n
    - [2.2 Enable Required APIs](#22-enable-required-apis)
    - [2.3 Option A: Service Account with Domain-Wide Delegation (Recommended)](#23-option-a-service-account-with-domain-wide-delegation-recommended)
    - [2.4 Option B: OAuth2 for Individual User Access](#24-option-b-oauth2-for-individual-user-access)
-   - [2.5 Sharing Files with a Service Account (without Domain-Wide Delegation)](#25-sharing-files-with-a-service-account-without-domain-wide-delegation)
+   - [2.5 Sharing Files with a Service Account](#25-sharing-files-with-a-service-account)
    - [2.6 Environment Variables Summary](#26-environment-variables-summary)
    - [2.7 Verification](#27-verification)
    - [2.8 Common Pitfalls and Troubleshooting](#28-common-pitfalls-and-troubleshooting)
@@ -343,7 +343,7 @@ The Slack workspace has been deactivated, or the bot was uninstalled. Reinstall 
 
 ### Prerequisites
 
-- A **Google account** with access to [Google Cloud Console](https://console.cloud.google.com). Any Google account works for personal Drive access; for organization-wide access you need a Google Workspace administrator account.
+- A **Google account** with access to [Google Cloud Console](https://console.cloud.google.com). Any Google account works for personal Drive access; domain-wide delegation needs a Google Workspace administrator account.
 - If using domain-wide delegation (Option A), you need access to the **Google Workspace Admin Console** at [admin.google.com](https://admin.google.com) with super-admin privileges. This is separate from Google Cloud Console.
 - The files or folders you want to index must be accessible to the credential you configure (either owned by the authenticated user, or shared with the service account email).
 
@@ -351,8 +351,8 @@ The Slack workspace has been deactivated, or the bot was uninstalled. Reinstall 
 
 | Method | Best for | Requires |
 |--------|----------|---------|
-| Service Account + Domain-Wide Delegation | Entire Google Workspace org; server-to-server; no interactive login | Google Workspace admin access for delegation setup |
-| Service Account + manual sharing | Specific folders shared explicitly with the bot | No admin access needed; must share each folder manually |
+| Service Account + Domain-Wide Delegation | Server-to-server; no interactive login; Calendar, Tasks and Gmail can act as one user (`GOOGLE_IMPERSONATE_EMAIL`) | Google Workspace admin access for delegation setup, plus the Drive folder sharing in 2.5 |
+| Service Account only (no delegation) | Server-to-server; no interactive login; Drive folders shared explicitly with the service account | No admin access needed; must share each folder manually (see 2.5) |
 | OAuth2 (personal credentials) | Individual user's Drive; development/testing | A token file created outside xylolabs-kb, which has no consent flow |
 
 ---
@@ -399,7 +399,7 @@ Google APIs must be explicitly enabled before your credentials can call them.
 
 ### 2.3 Option A: Service Account with Domain-Wide Delegation (Recommended)
 
-This method is recommended for production deployments in a Google Workspace organization. The service account acts as a non-human identity that can impersonate any user in your domain.
+This method is recommended for production deployments in a Google Workspace organization. The service account is a non-human identity. With domain-wide delegation and `GOOGLE_IMPERSONATE_EMAIL`, the Calendar, Tasks and Gmail clients act as one user in your domain. Drive, Docs, Sheets and Slides run as the service account itself, with no subject.
 
 **Part 1: Create the Service Account**
 
@@ -414,7 +414,7 @@ This method is recommended for production deployments in a Google Workspace orga
 
 4. Click **Create and Continue**.
 
-5. On the "Grant this service account access to project" step: you do not need to assign any project-level IAM roles for this use case (Drive access is controlled by sharing and domain-wide delegation, not IAM). Click **Continue** without selecting any roles.
+5. On the "Grant this service account access to project" step: you do not need to assign any project-level IAM roles for this use case (Drive access is controlled by sharing with the service account, not IAM). Click **Continue** without selecting any roles.
 
 6. On the "Grant users access to this service account" step: leave blank. Click **Done**.
 
@@ -462,7 +462,7 @@ This method is recommended for production deployments in a Google Workspace orga
 
 **Part 4: Authorize the Service Account in Google Workspace Admin Console**
 
-This step requires Google Workspace super-admin access. This is the step that allows the service account to impersonate users in your domain.
+This step requires Google Workspace super-admin access. This is the step that lets the Calendar, Tasks and Gmail clients act as the user in `GOOGLE_IMPERSONATE_EMAIL`.
 
 1. Open a new browser tab and go to [https://admin.google.com](https://admin.google.com). Sign in with your Google Workspace super-admin account (this may be a different account than the one you used for Google Cloud Console).
 
@@ -476,24 +476,17 @@ This step requires Google Workspace super-admin access. This is the step that al
 
 6. A dialog appears with two fields:
    - **Client ID**: Enter the numeric Client ID you noted in Part 3 (from the service account's Details tab).
-   - **OAuth Scopes (comma-delimited)**: Enter all of the following scopes on one line, separated by commas with no spaces:
+   - **OAuth Scopes (comma-delimited)**: Enter these three scopes on one line, separated by commas with no spaces. They are the scopes the impersonated Calendar, Tasks and Gmail clients request:
 
 ```
-https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/spreadsheets
-```
-
-If you also want the `send_email` tool and Slides:
-```
-https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/spreadsheets,https://www.googleapis.com/auth/gmail.send,https://www.googleapis.com/auth/presentations
+https://www.googleapis.com/auth/calendar,https://www.googleapis.com/auth/tasks,https://www.googleapis.com/auth/gmail.send
 ```
 
 | Scope | What it allows |
 |-------|---------------|
-| `drive` | List all files in Drive, read file metadata, download file content, and create, change, share and delete files. This is the primary scope for Drive indexing. |
-| `documents` | Read and edit the content of Google Docs. |
-| `spreadsheets` | Read and write the cell values and structure of Google Sheets. |
-| `gmail.send` | Send email with the `send_email` tool. xylolabs-kb never reads Gmail messages. |
-| `presentations` | Read and edit the slide content of Google Slides presentations. |
+| `calendar` | Used by the Calendar client: the calendar sync and the bot's calendar tools. |
+| `tasks` | Used by the Tasks client: the bot's task tools. |
+| `gmail.send` | Used by the Gmail client: the `send_email` tool. xylolabs-kb never reads Gmail messages. |
 
 7. Click **Authorize**.
 
@@ -501,15 +494,17 @@ https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,
 
 **Part 5: Configure the Impersonation Subject**
 
-When using domain-wide delegation, the service account impersonates a specific user whose data it accesses. Typically this is a shared service account or admin email in your org (e.g., `kb-bot@yourcompany.com`). This user must have access to the files you want indexed.
+Set `GOOGLE_IMPERSONATE_EMAIL` to the Workspace user the Calendar, Tasks and Gmail clients should act as (for example `kb-bot@yourcompany.com`). The calendar sync and the bot's calendar and task tools then run as that user. Impersonation needs service account credentials: with OAuth2 credentials the connector logs a warning, skips it and runs those clients as the OAuth2 user.
 
-The xylolabs-kb connector reads the `GOOGLE_CREDENTIALS_FILE` and uses the service account directly. If your implementation requires specifying a `subject` (impersonation email), see the Google connector source in `internal/google/`.
+The same variable is the sender of `send_email`, which fails when it is empty, whatever the credential type, and sends only to addresses in the sender's domain. `kb-gen --fetch-people` also falls back to it as the subject of its Admin SDK directory request.
+
+Drive, Docs, Sheets and Slides do not use this setting. The connector calls them as the service account itself, with no subject, so the files it indexes are the ones the service account can reach (see 2.5), not the ones the impersonated user can reach. Leave `GOOGLE_IMPERSONATE_EMAIL` empty and every client runs as the service account.
 
 ---
 
 ### 2.4 Option B: OAuth2 for Individual User Access
 
-Use this option when you want to index the Drive files of a specific user account, not the entire organization. This is simpler to set up (no Admin Console access needed) but only indexes what that one user can see.
+Use this option when you want to index the Drive files of a specific user account. This is simpler to set up (no Admin Console access needed) but only indexes what that one user can see.
 
 **Part 1: Configure the OAuth Consent Screen**
 
@@ -538,7 +533,7 @@ Before creating OAuth credentials, you must configure the OAuth consent screen t
    - `https://www.googleapis.com/auth/calendar`
    - `https://www.googleapis.com/auth/tasks`
 
-   (Add `https://www.googleapis.com/auth/gmail.send` if the bot should send email with `send_email`.)
+   (Add `https://www.googleapis.com/auth/gmail.send` if the bot should send email with `send_email`. That tool also needs `GOOGLE_IMPERSONATE_EMAIL` set as the sender. With OAuth2 credentials the connector skips impersonation with a warning, so the Gmail client runs as the OAuth2 user.)
 
 7. Click **Update**, then **Save and Continue**.
 
@@ -580,9 +575,9 @@ xylolabs-kb has no consent flow. It never prints an authorization URL, never exc
 
 ---
 
-### 2.5 Sharing Files with a Service Account (without Domain-Wide Delegation)
+### 2.5 Sharing Files with a Service Account
 
-If you do not have admin access to set up domain-wide delegation but still want to use a service account, you can manually share specific Drive folders with the service account's email address.
+xylolabs-kb calls Drive as the service account itself, with or without domain-wide delegation, so share the Drive folders you want indexed with the service account's email address.
 
 1. Find the service account's email address. It looks like `xylolabs-kb@your-project-id.iam.gserviceaccount.com`. You can see it on the Service Accounts page in Google Cloud Console, or in the `client_email` field of the downloaded JSON key.
 
@@ -604,7 +599,7 @@ If you do not have admin access to set up domain-wide delegation but still want 
 
 10. Repeat for each folder you want indexed.
 
-> **Limitation:** This approach requires manual re-sharing whenever new top-level folders are created. Domain-wide delegation is preferred for organization-wide deployments.
+> **Limitation:** This approach requires manual re-sharing whenever new top-level folders are created. Domain-wide delegation does not remove the need to share, because Drive requests carry no subject.
 
 ---
 
@@ -637,6 +632,10 @@ GOOGLE_DRIVE_FOLDERS=
 # drive, documents, spreadsheets, presentations, calendar, tasks, gmail.send
 # (each under https://www.googleapis.com/auth/)
 # GOOGLE_SCOPES=
+
+# Workspace user that the Calendar, Tasks and Gmail clients act as.
+# Service account credentials only. The send_email tool needs it.
+GOOGLE_IMPERSONATE_EMAIL=
 ```
 
 ---
@@ -687,9 +686,8 @@ curl http://localhost:8080/stats
 
 Possible causes:
 - The required API (Drive, Docs, or Sheets) is not enabled in Google Cloud Console. Return to step 2.2 and enable all required APIs.
-- For service accounts: domain-wide delegation is not yet propagated (can take up to 10 minutes after setup in Admin Console).
 - For OAuth2: the account you signed in with when you created the token does not have access to the file or folder being requested.
-- The service account was not shared on the specific file/folder (if not using domain-wide delegation).
+- The service account was not shared on the specific file/folder.
 
 **"Error 401: Invalid Credentials" or "invalid_grant"**
 
@@ -707,7 +705,7 @@ The file ID stored in the bot's database no longer exists in Drive (it was delet
 
 **"insufficientPermissions" when accessing Docs content**
 
-The `documents` scope is not in the domain-wide delegation scope list, or the OAuth2 credentials do not include it. Return to step 2.3 Part 4 or step 2.4 Part 1 and add the scope. For OAuth2 you will also need to create the token file again with the new scope included.
+The service account scopes must include `documents` (the default `GOOGLE_SCOPES` includes it), or the OAuth2 consent screen must include it (step 2.4 Part 1). For OAuth2 you will also need to create the token file again with the new scope included.
 
 **OAuth2 consent screen shows `This app isn't verified`**
 
@@ -715,7 +713,7 @@ For External user type apps, Google shows a warning screen. Click **Advanced** (
 
 **Service account impersonation fails with "Client is unauthorized to retrieve access tokens using this method"**
 
-Domain-wide delegation is not enabled on the service account, or the Client ID used in the Admin Console does not match the service account's actual Client ID. Verify by re-checking the Client ID in the service account's Details tab in Google Cloud Console, and compare it to what is entered in the Admin Console delegation entry.
+Domain-wide delegation is not enabled on the service account, it is not yet propagated (this can take up to 10 minutes after setup in the Admin Console), or the Client ID used in the Admin Console does not match the service account's actual Client ID. Verify by re-checking the Client ID in the service account's Details tab in Google Cloud Console, and compare it to what is entered in the Admin Console delegation entry.
 
 ---
 
@@ -1171,6 +1169,7 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 | `GOOGLE_SYNC_INTERVAL` | No | Polling interval for Drive changes | `5m` | n/a |
 | `GOOGLE_DRIVE_FOLDERS` | No | Folder IDs to index (empty = all) | `1BxiMV...` | Drive folder URL: last segment |
 | `GOOGLE_SCOPES` | No | Comma-separated OAuth scopes the connector requests (replaces the defaults) | `https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/calendar` | n/a (default: drive, documents, spreadsheets, presentations, calendar, tasks, gmail.send) |
+| `GOOGLE_IMPERSONATE_EMAIL` | No | Workspace user the Calendar, Tasks and Gmail clients act as, and the sender of `send_email` | `kb-bot@yourcompany.com` | A user in your Google Workspace domain |
 | `NOTION_ENABLED` | No | Enable Notion connector | `false` | n/a |
 | `NOTION_API_KEY` | Yes (if Notion enabled) | Internal Integration Token | `ntn_...` | notion.so/my-integrations → [integration] → Internal Integration Token |
 | `NOTION_SYNC_INTERVAL` | No | Polling interval for page changes | `5m` | n/a |
@@ -1205,7 +1204,7 @@ The `.env` file is for local development. For production:
 ### Principle of least privilege
 
 - **Slack**: Only add the scopes you use. If you do not need to index DMs, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
-- **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. xylolabs-kb only sends mail through Gmail and never reads it, so `gmail.readonly` is not needed. Use folder-level sharing (`GOOGLE_DRIVE_FOLDERS`) rather than organization-wide access when possible.
+- **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. xylolabs-kb only sends mail through Gmail and never reads it, so `gmail.readonly` is not needed. Share only the Drive folders you want indexed with the service account. `GOOGLE_DRIVE_FOLDERS` limits only the full sync that runs when no cursor is saved (the first sync). The change syncs after it have no folder filter.
 - **Notion**: Enable only "Read content". Add "Read user information" only if you need author attribution.
 - **Discord**: Only grant the bot permissions it needs. For read-only indexing, omit **Send Messages**, **Add Reactions**, and **Attach Files** if those features are not used. Disable **SERVER MEMBERS INTENT** if user name resolution is not required.
 

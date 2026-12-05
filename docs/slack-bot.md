@@ -207,7 +207,7 @@ For Google Drive write operations, the Service Account needs write scopes:
 - `https://www.googleapis.com/auth/drive` (read-write)
 - `https://www.googleapis.com/auth/documents` (read-write)
 
-These must be added in the Google Workspace Admin Console under **Security > API Controls > Domain-wide Delegation**.
+The connector requests these scopes by default (`GOOGLE_SCOPES`) and calls Drive and Docs as the service account itself, with no subject. Domain-wide delegation applies only to the Calendar, Tasks and Gmail clients (`GOOGLE_IMPERSONATE_EMAIL`).
 
 For Notion write operations, the integration needs **Insert content** and **Update content** capabilities.
 
