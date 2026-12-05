@@ -295,11 +295,15 @@ If you use Google OAuth2 credentials, the token file at `GOOGLE_TOKEN_FILE` must
 
 ```bash
 curl http://localhost:8080/health
-# {"status":"ok","time":"..."}
+# {"checks":{"database":"ok","kb_repo":"ok"},"status":"ok","time":"..."}
 
 curl http://localhost:8080/api/v1/stats
-# {"total_documents":1247,...}
+# {...,"total_documents":1247}
 ```
+
+`checks.kb_repo` appears only when `KB_REPO_DIR` is set. If that directory does not exist, `status` is `degraded` and the response is HTTP 503.
+
+With `CONSOLE_PASSWORD` set, the `/api/v1/` routes answer 401 to a request without a console session unless it comes directly from a loopback address; `/health` needs no login. Under Docker Compose, run curl inside the container: `docker compose exec xylolabs-kb curl -s http://localhost:8080/api/v1/stats`.
 
 ---
 
@@ -452,8 +456,8 @@ SQLite allows only one writer at a time. If you see `SQLITE_BUSY` or "database i
 If a source has a large backlog on first run, initial sync can take many minutes. Monitor progress with:
 
 ```bash
-curl http://localhost:8080/stats
-curl http://localhost:8080/sync/status
+curl http://localhost:8080/api/v1/stats
+curl http://localhost:8080/api/v1/sources
 ```
 
 The API remains available while the service syncs.

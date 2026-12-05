@@ -68,7 +68,7 @@ Set up Xylolabs Knowledge Engine from https://github.com/xylolabsinc/Xylolabs-Kn
 4. Fill in .env with the values I provide. Leave unconfigured connectors empty — they auto-disable.
 5. Run `make build` to compile (requires Go 1.26+, no CGO needed)
 6. Run `make run` to start the service
-7. Verify: curl http://localhost:8080/health should return {"status":"ok"}
+7. Verify: curl http://localhost:8080/health should return {"checks":{"database":"ok"},"status":"ok","time":"..."}
 
 The Slack bot is the main interface. Once running, @mention the bot in Slack to ask questions.
 For Google Workspace with OAuth2 credentials, also ask me for a token file and set GOOGLE_TOKEN_FILE to its path. The service has no consent flow and only reads that file. A service account key needs no token file.
@@ -122,7 +122,7 @@ make docker
 
 ```bash
 curl http://localhost:8080/health
-# {"status":"ok","time":"..."}
+# {"checks":{"database":"ok"},"status":"ok","time":"..."}
 ```
 
 ### 5. Talk to the Bot
@@ -277,7 +277,7 @@ GET /health
 
 ```bash
 curl http://localhost:8080/health
-# {"status":"ok","time":"2025-12-01T09:00:00Z"}
+# {"checks":{"database":"ok"},"status":"ok","time":"2025-12-01T09:00:00Z"}
 ```
 
 ### Search
