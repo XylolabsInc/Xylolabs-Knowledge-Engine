@@ -458,8 +458,10 @@ The console is available at:
 Password protection is optional and configured via environment variables:
 
 ```bash
-CONSOLE_USERNAME=admin                    # Default username
-CONSOLE_PASSWORD=yourpassword             # Leave empty to disable authentication
+# Default username
+CONSOLE_USERNAME=admin
+# Leave empty to disable authentication
+CONSOLE_PASSWORD=yourpassword
 ```
 
 If `CONSOLE_PASSWORD` is empty, the console is publicly accessible without authentication.
