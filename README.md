@@ -15,7 +15,7 @@ An always-on service that ingests Slack messages, Discord messages, Google Works
 ## Features
 
 - **Multi-platform bot interface**: @mention or DM the bot in Slack or Discord to ask questions, create documents, manage spreadsheets, build presentations, and organize files
-- **Unified ingestion**: pulls content from Slack (messages, threads, files), Google Workspace (Docs, Sheets, Slides, Calendar, Drive files), and Notion (pages, databases) into one store
+- **Unified ingestion**: pulls content from Slack (messages, threads, files), Discord (messages, files), Google Workspace (Docs, Sheets, Slides, Calendar, Drive files), and Notion (pages, databases) into one store
 - **Full-text search**: SQLite FTS5 index with relevance scoring and snippet extraction across all sources
 - **Markdown knowledge repo**: curated knowledge stored as structured markdown in a Git repository; the bot reads indexes hierarchically and fetches only relevant detail files
 - **Incremental sync**: cursor-based sync state tracking per source; Slack, Discord, and Google Drive fetch only new or updated content after the first pass
@@ -41,7 +41,7 @@ An always-on service that ingests Slack messages, Discord messages, Google Works
 
 **Data flow:**
 
-1. Each connector runs on its own goroutine: Slack via Socket Mode (push), Google and Notion via periodic polling
+1. Each connector runs on its own goroutine: Slack via Socket Mode and Discord via its gateway (push), Google and Notion via periodic polling
 2. Connectors emit `Document` values (with optional `Attachment` slices) to the KB engine
 3. The engine calls `Storage.UpsertDocument` which writes to SQLite (temporary raw storage)
 4. A separate KB generation process (`kb-gen`) curates raw documents into structured markdown and pushes to a Git knowledge repo
@@ -388,7 +388,7 @@ curl http://localhost:8080/api/v1/sources
 POST /api/v1/sync/{source}
 ```
 
-Forces an immediate sync pass for the given source (`slack`, `google`, `notion`). Returns HTTP 202 Accepted.
+Forces an immediate sync pass for the given source (`slack`, `discord`, `google`, `notion`). Returns HTTP 202 Accepted.
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/sync/notion
@@ -439,7 +439,7 @@ The Knowledge Engine includes a built-in web console for monitoring and explorin
 - **Dashboard**: overview statistics (total document counts, total attachments and their recorded size, sync status for each source)
 - **Documents**: directory-style browser to navigate documents organized by source and channel with breadcrumb navigation
 - **Search**: full-text search with filters by source, channel, and author
-- **Sources** (a section of the Dashboard, not a separate tab): sync status monitoring for Slack, Google Workspace, and Notion with manual sync triggers
+- **Sources** (a section of the Dashboard, not a separate tab): sync status monitoring for Slack, Discord, Google Workspace, and Notion with manual sync triggers
 - **Jobs**: view scheduled message jobs
 - **Raw Data** (`#tab/index`): tree view of the newest 1,000 documents organized by source and channel, with Slack threads grouped
 - **KB**: browser for the markdown knowledge repo (`KB_REPO_DIR`), merged with a source and channel tree of the newest 1,000 stored documents
@@ -567,7 +567,7 @@ The bot:
 
 ### File Content Extraction
 
-When files are shared in Slack channels or uploaded to Google Drive, the system extracts text content:
+When files are shared in Slack or Discord channels or uploaded to Google Drive, the system extracts text content:
 
 | File Type | Method |
 |-----------|--------|
