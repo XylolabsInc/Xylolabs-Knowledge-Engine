@@ -269,9 +269,9 @@ This should return channel names. If you see `"missing_scope"` in the error, the
 Look for these log lines:
 
 ```
-INFO slack connector started
-INFO sync started source=slack
-INFO sync complete source=slack documents_indexed=NNN duration_ms=NNN
+{"time":"2025-12-01T09:00:00.412733Z","level":"INFO","msg":"slack connector enabled"}
+{"time":"2025-12-01T09:00:00.518264Z","level":"INFO","msg":"starting slack sync","component":"slack-connector"}
+{"time":"2025-12-01T09:00:14.803377Z","level":"INFO","msg":"slack sync complete","component":"slack-connector","messages":1247,"channels":12}
 ```
 
 If you see `WARN` or `ERROR` lines mentioning Slack (a failed Slack sync is logged as `job failed` at `WARN`), the error message will indicate which credential or scope is at fault.
@@ -625,9 +625,9 @@ gcloud auth list
 Start xylolabs-kb and check the logs for the Google connector:
 
 ```
-INFO google connector started
-INFO sync started source=google
-INFO sync complete source=google documents_indexed=NNN duration_ms=NNN
+{"time":"2025-12-01T09:00:00.412733Z","level":"INFO","msg":"google connector enabled"}
+{"time":"2025-12-01T09:00:00.518264Z","level":"INFO","msg":"starting google sync","component":"google-connector"}
+{"time":"2025-12-01T09:00:09.226051Z","level":"INFO","msg":"google sync complete","component":"google-connector","files":356}
 ```
 
 If you see errors, check the troubleshooting section below.
@@ -883,9 +883,9 @@ If you see `{"object":"error","status":404}`, the page either does not exist at 
 Start the service and check the logs:
 
 ```
-INFO notion connector started
-INFO sync started source=notion
-INFO sync complete source=notion documents_indexed=NNN duration_ms=NNN
+{"time":"2025-12-01T09:00:00.412733Z","level":"INFO","msg":"notion connector enabled"}
+{"time":"2025-12-01T09:00:00.518264Z","level":"INFO","msg":"starting notion sync","component":"notion-connector"}
+{"time":"2025-12-01T09:00:21.640918Z","level":"INFO","msg":"notion sync complete","component":"notion-connector","pages":84}
 ```
 
 Then verify via the search API:
@@ -1072,9 +1072,9 @@ After starting the service, the bot should appear **online** in your server's me
 Start the service and check the logs:
 
 ```
-INFO discord connector started
-INFO sync started source=discord
-INFO sync complete source=discord documents_indexed=NNN duration_ms=NNN
+{"time":"2025-12-01T09:00:00.412733Z","level":"INFO","msg":"discord connector enabled"}
+{"time":"2025-12-01T09:00:00.518264Z","level":"INFO","msg":"starting discord sync","component":"discord-connector"}
+{"time":"2025-12-01T09:01:12.095772Z","level":"INFO","msg":"discord sync complete","component":"discord-connector","messages":2310}
 ```
 
 Then verify via the search API:
