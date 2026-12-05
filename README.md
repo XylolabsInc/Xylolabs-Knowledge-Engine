@@ -143,7 +143,7 @@ Connectors are auto-enabled based on credential presence: there are no `SLACK_EN
 | `DB_PATH` | Path to the SQLite database file | `xylolabs-kb.db` |
 | `ATTACHMENT_PATH` | Directory for downloaded attachment files | `attachments` |
 | `KB_REPO_DIR` | Path to the markdown knowledge base Git repository | none |
-| `LANGUAGE` | Language the bot answers in, and the language of its built-in messages (e.g. `ko`, `en`) | `en` |
+| `LANGUAGE` | Language of the bot's two fixed fallback messages (empty reply, failed file upload): `ko` for Korean, anything else English | `en` |
 | `TIMEZONE` | IANA timezone used for date handling in bot replies | `Asia/Seoul` |
 | `SYSTEM_PROMPT_FILE` | Path to a file overriding the built-in bot system prompt | none (built-in) |
 

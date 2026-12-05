@@ -147,7 +147,7 @@ Responsibilities:
 - Call Gemini API with function declarations to generate grounded responses
 - Execute tool calls (Google Drive write, Notion write) in a multi-turn loop (up to six rounds, with a forced no-tools final call when the model is still tool-calling at the limit)
 - Post replies to Slack threads or DMs
-- Default response language is Korean (switches to English if user writes in English)
+- Default response language is English (the built-in system prompt tells the model to reply in the language the user writes in; the repo's `system-prompt.txt`, which `scripts/deploy.sh` uploads and `SYSTEM_PROMPT_FILE` can load, makes Korean the default instead)
 
 Additional behaviors:
 - **Function calling (tool use)**: supports the `internal/tools` registry (47 tools spanning Google Drive / Docs / Sheets / Slides / Calendar / Tasks / Gmail, Notion, scheduled jobs, URL screenshots, knowledge-base search, and cross-channel `send_message`). Uses Gemini's native function calling API with explicit `toolConfig` (mode: AUTO).
@@ -394,7 +394,7 @@ internal/kbrepo Reader
     ▼
 Build Gemini prompt
     │
-    ├── System prompt (Korean default, Slack mrkdwn format)
+    ├── System prompt (built-in, English default, Slack mrkdwn format)
     ├── KB indexes + relevant details as context
     ├── Thread history (up to 20 prior messages)
     ├── Append attachment images
