@@ -470,7 +470,7 @@ The text after the colon is the error returned by the Gemini client.
 ### Attachment extraction slow
 
 **Causes:**
-- Large file (PDFs with scanned images take longer to OCR)
+- Large file
 - Network latency to Gemini API
 
 **Solution:**
