@@ -20,7 +20,7 @@ services:
       - "${API_PORT:-8080}:8080"
 
     volumes:
-      # Persistent data: SQLite database and attachment files
+      # Persistent data: SQLite database
       - kb-data:/data
       # Optional: mount Google credentials if using OAuth2 or service account
       # - ./credentials.json:/app/credentials.json:ro
