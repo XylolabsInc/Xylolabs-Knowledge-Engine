@@ -99,7 +99,7 @@ Auth auto-detects credential type from the JSON file: service account keys use J
 Implements `kb.Connector` for Notion. Polling-only.
 
 `Sync()` performs:
-1. Starting from each root page in `NOTION_ROOT_PAGES`, recursively walks the page tree
+1. Starting from each root page in `NOTION_ROOT_PAGES`, recursively walks the page tree. If that variable is empty, it lists every page the integration can access through the Search API instead
 2. Fetches block content for each page and concatenates block text into `Document.Content`
 3. Database pages are treated as individual documents
 
@@ -331,14 +331,14 @@ internal/worker Scheduler (ticker fires)
     ▼
 connector.Sync()
     │
-    ├── Storage.GetSyncState(source) → cursor
+    ├── Storage.GetSyncState(source) → cursor (Notion never calls it)
     │
     ├── External API call (paginated, rate-limited)
     │       ├── page 1 → []Document → Engine.Index × N
     │       ├── page 2 → ...
     │       └── page N → ...
     │
-    └── Storage.SetSyncState(newCursor)
+    └── Storage.SetSyncState(newCursor) (Notion saves only the sync time and a page count)
 ```
 
 ### Search query
@@ -575,13 +575,13 @@ CREATE TABLE IF NOT EXISTS sync_state (
 
 ### Incremental sync
 
-All connectors use cursor-based incremental sync:
+Slack, Google and Discord sync incrementally from a stored cursor. Notion keeps no cursor and reads all of its pages on every pass:
 
 | Source | Cursor type | How used |
 |--------|------------|----------|
 | Slack | Unix timestamp string (e.g., `"1733058720.000000"`) | Passed as `oldest` parameter to `conversations.history` |
 | Google | Drive Changes page token | Passed to `changes.list` to get only new changes |
-| Notion | ISO 8601 timestamp | Passed as `filter.last_edited_time.after` to Search API |
+| Notion | None | Each pass walks the pages under every `NOTION_ROOT_PAGES` entry; with no root pages set, it lists all accessible pages through the Search API, with no time filter |
 
 The cursor is stored in `sync_state.cursor` and updated atomically after a successful sync pass.
 
