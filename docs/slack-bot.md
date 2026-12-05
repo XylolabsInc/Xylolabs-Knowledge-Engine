@@ -173,7 +173,7 @@ Gemini returns response
                             answer from what was already gathered
 ```
 
-The tool loop runs at most 13 rounds (`maxToolIterations`). Research-style requests
+The tool loop runs at most 13 rounds (`maxToolIterations` is 12 and the loop runs while `i <= maxToolIterations`). Research-style requests
 ("read this thread and write up the meeting notes") need several
 searches and fetches before an answer can be formed; an earlier limit of 6 was
 routinely exhausted mid-investigation.
