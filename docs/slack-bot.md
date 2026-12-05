@@ -90,7 +90,7 @@ Load KB context from markdown repo
         ├── Load index files (topics, keywords, people, weekly)
         ├── Score index sections by query keywords
         ├── Extract file references from matching sections
-        ├── Load top 10 relevant detail files
+        ├── Load top 15 relevant detail files
         │
         ▼
 Build Gemini prompt
@@ -268,7 +268,7 @@ The bot uses a two-stage hierarchical approach to read the markdown knowledge re
 2. **Score sections**: splits each index into sections (by `##` headers), counts keyword matches against the query
 3. **Extract references**: finds markdown links (`](path.md)`) in high-scoring sections
 4. **Path matching**: also matches query keywords against all detail file paths
-5. **Load details**: reads the top 10 highest-scoring detail files
+5. **Load details**: reads the top 15 highest-scoring detail files
 6. **Build context**: combines indexes + relevant details into the Gemini prompt
 
 ---

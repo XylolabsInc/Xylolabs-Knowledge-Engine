@@ -523,7 +523,7 @@ The bot:
 2. Pulls the latest markdown knowledge repo (`git pull`)
 3. Loads index files (topics, keywords, people, weekly summaries)
 4. Finds relevant detail files via keyword matching in index sections
-5. Builds context from indexes + top 10 relevant detail files
+5. Builds context from indexes + top 15 relevant detail files
 6. Calls Gemini API with the context + question + any attached images/PDFs
 7. Replies in the same thread
 8. Responds in the user's language (English by default)
