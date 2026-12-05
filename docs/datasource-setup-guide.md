@@ -206,7 +206,7 @@ The connector joins public channels on its own. Each sync joins every public cha
 Add the following to your `.env` file:
 
 ```env
-SLACK_ENABLED=true
+# Slack is auto-enabled when both SLACK_BOT_TOKEN and SLACK_APP_TOKEN are set.
 
 # Bot User OAuth Token — from OAuth & Permissions page after installing to workspace
 # Starts with xoxb-
@@ -573,7 +573,7 @@ xylolabs-kb calls Drive as the service account itself, with or without domain-wi
 ### 2.6 Environment Variables Summary
 
 ```env
-GOOGLE_ENABLED=true
+# Google is auto-enabled when the file named by GOOGLE_CREDENTIALS_FILE exists.
 
 # Path to your credentials file:
 # - For service account: the downloaded JSON key file
@@ -813,7 +813,7 @@ If you are building on top of xylolabs-kb or writing custom scripts to interact 
 ### 3.5 Environment Variables Summary
 
 ```env
-NOTION_ENABLED=true
+# Notion is auto-enabled when NOTION_API_KEY is set.
 
 # Internal Integration Token — from notion.so/my-integrations
 # Starts with ntn_ (newer) or secret_ (older)
@@ -1023,8 +1023,7 @@ Discord refers to servers internally as "guilds". The Guild ID is required to te
 Add the following to your `.env` file (or equivalent secrets configuration):
 
 ```bash
-# Required
-DISCORD_ENABLED=true
+# Required: Discord is auto-enabled when both of these are set
 DISCORD_BOT_TOKEN=your-bot-token-here
 DISCORD_GUILD_ID=your-guild-id-here
 
@@ -1034,7 +1033,6 @@ DISCORD_SYNC_INTERVAL=5m       # How often to poll for new messages (default: 5m
 
 | Variable | Required | Description | Example Value |
 |----------|----------|-------------|---------------|
-| `DISCORD_ENABLED` | No | Enable Discord connector | `true` |
 | `DISCORD_BOT_TOKEN` | Yes (if Discord enabled) | Bot User Token | (long alphanumeric string) |
 | `DISCORD_GUILD_ID` | Yes (if Discord enabled) | Server (Guild) ID | `123456789012345678` |
 | `DISCORD_SYNC_INTERVAL` | No | Polling interval for new messages | `5m` (e.g., 30s, 2m, 1h) |
@@ -1124,23 +1122,19 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 | `ATTACHMENT_PATH` | No | Directory for downloaded attachments | `./data/attachments` | n/a (choose a path) |
 | `API_HOST` | No | HTTP server bind address | `0.0.0.0` | n/a |
 | `API_PORT` | No | HTTP server port | `8080` | n/a |
-| `SLACK_ENABLED` | No | Enable Slack connector | `true` | n/a |
 | `SLACK_BOT_TOKEN` | Yes (if Slack enabled) | Bot User OAuth Token | `xoxb-...` | api.slack.com/apps → OAuth & Permissions → Bot User OAuth Token |
 | `SLACK_APP_TOKEN` | Yes (if Slack enabled) | App-Level Token for Socket Mode | `xapp-...` | api.slack.com/apps → Socket Mode → App-Level Token |
 | `SLACK_SIGNING_SECRET` | No | Read from the environment but not used | n/a | n/a |
 | `SLACK_SYNC_INTERVAL` | No | Polling interval for backfill | `60s` | n/a (e.g., 30s, 2m, 1h) |
-| `GOOGLE_ENABLED` | No | Enable Google Workspace connector | `false` | n/a |
 | `GOOGLE_CREDENTIALS_FILE` | Yes (if Google enabled) | Path to credentials JSON | `./credentials.json` | Google Cloud Console → Credentials → Download |
 | `GOOGLE_TOKEN_FILE` | Yes (OAuth2 credentials only) | Path to the OAuth2 token file | `./token.json` | n/a (create it outside xylolabs-kb, which only reads it) |
 | `GOOGLE_SYNC_INTERVAL` | No | Polling interval for Drive changes | `5m` | n/a |
 | `GOOGLE_DRIVE_FOLDERS` | No | Folder IDs to index (empty = all) | `1BxiMV...` | Drive folder URL: last segment |
 | `GOOGLE_SCOPES` | No | Comma-separated OAuth scopes the connector requests (replaces the defaults) | `https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/calendar` | n/a (default: drive, documents, spreadsheets, presentations, calendar, tasks, gmail.send) |
 | `GOOGLE_IMPERSONATE_EMAIL` | No | Workspace user the Calendar, Tasks and Gmail clients act as, and the sender of `send_email` | `kb-bot@yourcompany.com` | A user in your Google Workspace domain |
-| `NOTION_ENABLED` | No | Enable Notion connector | `false` | n/a |
 | `NOTION_API_KEY` | Yes (if Notion enabled) | Internal Integration Token | `ntn_...` | notion.so/my-integrations → [integration] → Internal Integration Token |
 | `NOTION_SYNC_INTERVAL` | No | Polling interval for page changes | `5m` | n/a |
 | `NOTION_ROOT_PAGES` | Yes (if Notion enabled) | Root page IDs to crawl | `abc123...,def456...` | Notion page URL → last 32-char hex segment |
-| `DISCORD_ENABLED` | No | Enable Discord connector | `false` | n/a |
 | `DISCORD_BOT_TOKEN` | Yes (if Discord enabled) | Bot User Token | (long alphanumeric string) | discord.com/developers/applications → [app] → Bot → Reset Token |
 | `DISCORD_GUILD_ID` | Yes (if Discord enabled) | Server (Guild) ID | `123456789012345678` | Discord client → Developer Mode → right-click server → Copy Server ID |
 | `DISCORD_SYNC_INTERVAL` | No | Polling interval for new messages | `5m` | n/a (e.g., 30s, 2m, 1h) |

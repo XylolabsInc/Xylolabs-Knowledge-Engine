@@ -59,8 +59,7 @@ GEMINI_MODEL=gemini-4-hydrogen
 # Knowledge Base Repo (markdown Git repo)
 KB_REPO_DIR=/path/to/knowledge-repo
 
-# Slack (existing config, now with bot support)
-SLACK_ENABLED=true
+# Slack (existing config, now with bot support; auto-enabled when both tokens are set)
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
 ```

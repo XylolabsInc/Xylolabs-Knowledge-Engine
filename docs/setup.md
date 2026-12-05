@@ -93,7 +93,7 @@ The bot joins all public channels during sync and new channels in real-time.
 
 ## 3. Set Up Google Workspace (Optional)
 
-Skip this section if you do not need Google Workspace indexing. Set `GOOGLE_ENABLED=false` in your `.env`.
+Skip this section if you do not need Google Workspace indexing. Google stays off unless the file named by `GOOGLE_CREDENTIALS_FILE` (default `credentials.json`) exists.
 
 ### 3a. Create or select a Google Cloud project
 
@@ -156,7 +156,7 @@ Best for a server-to-server setup with no interactive login. Domain-wide delegat
 
 ## 4. Create a Notion Integration (Optional)
 
-Skip this section if you do not need Notion indexing. Set `NOTION_ENABLED=false` in your `.env`.
+Skip this section if you do not need Notion indexing. Notion stays off unless `NOTION_API_KEY` is set, and `.env.example` ships that line commented out.
 
 ### 4a. Create the integration
 
@@ -240,14 +240,12 @@ GEMINI_MODEL=gemini-4-hydrogen
 # Knowledge Base Repo (markdown Git repo)
 KB_REPO_DIR=/opt/knowledge
 
-# Slack (required if Slack credentials are set)
-SLACK_ENABLED=true
+# Slack (auto-enabled when both SLACK_BOT_TOKEN and SLACK_APP_TOKEN are set)
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
 SLACK_SYNC_INTERVAL=60s   # Code default: 5m; .env.example overrides to 60s
 
-# Google (optional)
-GOOGLE_ENABLED=false
+# Google (optional; auto-enabled when the file named by GOOGLE_CREDENTIALS_FILE exists)
 GOOGLE_CREDENTIALS_FILE=./credentials.json
 GOOGLE_TOKEN_FILE=./token.json
 GOOGLE_SYNC_INTERVAL=5m    # Code default: 15m; .env.example overrides to 5m
@@ -255,14 +253,13 @@ GOOGLE_DRIVE_FOLDERS=  # leave empty for all accessible
 # Workspace user for Calendar, Tasks and Gmail (service account credentials only). The send_email tool needs it.
 GOOGLE_IMPERSONATE_EMAIL=
 
-# Notion (optional)
-NOTION_ENABLED=false
+# Notion (optional; auto-enabled when NOTION_API_KEY is set)
 NOTION_API_KEY=ntn_...
 NOTION_SYNC_INTERVAL=5m    # Code default: 10m; .env.example overrides to 5m
 NOTION_ROOT_PAGES=abc123,def456
 ```
 
-> The `SLACK_ENABLED`, `GOOGLE_ENABLED`, and `NOTION_ENABLED` variables in `.env.example` are for documentation convenience. The application auto-detects enabled connectors based on credential presence: Slack requires both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN`, Google requires `GOOGLE_CREDENTIALS_FILE` to exist on disk, and Notion requires `NOTION_API_KEY` to be set.
+> The application has no `SLACK_ENABLED`, `GOOGLE_ENABLED`, or `NOTION_ENABLED` variable and ignores them if they are set. It auto-detects enabled connectors based on credential presence: Slack requires both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN`, Google requires `GOOGLE_CREDENTIALS_FILE` to exist on disk, and Notion requires `NOTION_API_KEY` to be set.
 
 ---
 
