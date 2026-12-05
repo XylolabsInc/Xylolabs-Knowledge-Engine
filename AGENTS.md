@@ -27,14 +27,14 @@ All core types live in `internal/kb/types.go`. This is the single source of trut
 |-----------|-----------|----------------|
 | `kb.Storage` | `internal/kb/types.go` | `internal/storage/` |
 | `kb.Connector` | `internal/kb/types.go` | `internal/slack/`, `internal/google/`, `internal/notion/`, `internal/discord/` |
-| `tools.MessagePoster` | `internal/tools/messenger.go` | `internal/bot/slack_platform.go`, `internal/bot/discord_messenger.go` |
-| `tools.ChannelResolver` | `internal/tools/messenger.go` | `internal/bot/slack_platform.go`, `internal/bot/discord_messenger.go` |
+| `tools.MessagePoster` | `internal/tools/messenger.go` | `internal/tools/scheduler_manager.go`, `internal/bot/discord_messenger.go` |
+| `tools.ChannelResolver` | `internal/tools/messenger.go` | `internal/tools/scheduler_manager.go`, `internal/bot/discord_messenger.go` |
 | `bot.Platform` | `internal/bot/platform.go` | `internal/bot/slack_platform.go`, `internal/bot/discord_platform.go` |
 | `bot.BotHandler` | `internal/bot/platform.go` | `internal/bot/handler.go`, `internal/bot/plugins.go` (`*bot.Bot`) |
 | `plugin.Plugin` | `internal/plugin/plugin.go` | `internal/plugin/mcpstdio/` (any MCP stdio server) |
 | `plugin.Store` | `internal/plugin/registry.go` | `internal/storage/plugins.go` |
 
-Every connector must implement all four methods: `Name() Source`, `Start(done <-chan struct{}) error`, `Sync() error`, `Stop() error`.
+Every connector must implement all four methods: `Name() Source`, `Start(done <-chan struct{}) error`, `Sync(ctx context.Context) error`, `Stop() error`.
 
 ### Package ownership
 
@@ -50,13 +50,14 @@ Every connector must implement all four methods: `Name() Source`, `Start(done <-
 | `internal/worker/` | Background sync scheduling | Direct API calls |
 | `internal/api/` | HTTP handlers and routing | Sync orchestration |
 | `internal/bot/` | Platform-agnostic bot (Gemini-powered Q&A, Slack + Discord) | Storage calls, connector logic |
-| `internal/tools/` | MessagePoster/ChannelResolver interfaces for bot tools | Platform-specific logic |
+| `internal/tools/` | MessagePoster/ChannelResolver interfaces for bot tools, and the Slack implementation (`SlackMessagePoster`) | Other platform-specific logic |
 | `internal/kbrepo/` | Markdown KB repo reader for bot context | HTTP, SQL, connector logic |
 | `internal/plugin/` | Plugin registry (tool prefixing, write gating, pending actions), credential vault, schema sanitizer | Platform calls, MCP transport |
 | `internal/plugin/mcpstdio/` | Runs a plugin as an MCP server over stdio and adapts it to `plugin.Plugin`; gating fails closed (only `_meta["xylolabs/kind"]` `read`/`local`, or `readOnlyHint` without a kind, skips approval) | Registry logic, storage |
 | `plugins/daouoffice/` | Node 24 MCP server for DaouOffice (Playwright); own `node:sqlite` DB | Go code, company data (config lives on the server) |
 | `internal/gemini/` | Gemini API client (text + vision) | Storage, bot logic |
 | `internal/extractor/` | Content extraction (PDF, images, Office, web) | HTTP routing, sync logic |
+| `internal/config/` | Environment variable loading and defaults (`config.Load()`) | Storage, connector, or HTTP logic |
 | `cmd/xylolabs-kb/` | Wiring, startup, shutdown | Business logic |
 | `cmd/kb-gen/` | Gemini-powered KB generation tool | Runtime wiring |
 
@@ -76,7 +77,7 @@ The bot layer is platform-agnostic. Adding Discord required a thin abstraction s
 | `internal/discord/converter.go` | Converts Discord messages to `kb.Document` |
 | `internal/tools/messenger.go` | `MessagePoster` and `ChannelResolver` interfaces consumed by bot tools |
 
-**Rule:** All Q&A and tool-dispatch logic lives in `internal/bot/` against the `Platform` interface. Never add Slack-specific or Discord-specific API calls there. Platform-specific code belongs in the corresponding `*_platform.go` or `discord_messenger.go` files.
+**Rule:** All Q&A and tool-dispatch logic lives in `internal/bot/` against the `Platform` interface. Never add Slack-specific or Discord-specific API calls there. Platform-specific code belongs in the corresponding `*_platform.go` or `discord_messenger.go` files. The one exception is `SlackMessagePoster`, Slack's `MessagePoster` and `ChannelResolver`, which lives in `internal/tools/scheduler_manager.go`.
 
 ### No exported types from `internal/`
 
@@ -156,12 +157,15 @@ All external API calls must be rate-limited. Use `golang.org/x/time/rate` or a p
 The main goroutine closes a `done` channel on SIGINT/SIGTERM. All long-running operations must select on it:
 
 ```go
+ctx, cancel := context.WithCancel(context.Background())
+defer cancel()
+
 for {
     select {
     case <-done:
         return nil
     case <-ticker.C:
-        if err := c.Sync(); err != nil {
+        if err := c.Sync(ctx); err != nil {
             slog.Error("sync error", "source", c.Name(), "error", err)
         }
     }
@@ -229,7 +233,7 @@ go test -race ./...
 
 ## Configuration
 
-All configuration is via environment variables. The `cmd/xylolabs-kb/main.go` reads them at startup. There is no config file parsing: use `.env` loaded by the shell or Docker.
+All configuration is via environment variables. `cmd/xylolabs-kb/main.go` calls `config.Load()` (in `internal/config/`) at startup to read them. There is no config file parsing: use `.env` loaded by the shell or Docker.
 
 ### Variable naming convention
 
@@ -263,7 +267,7 @@ Global settings use no prefix: `LOG_LEVEL`, `DB_PATH`, `ATTACHMENT_PATH`, `API_H
 10. **NEVER expose internal package types** beyond the `kb` domain package: use interfaces
 11. **NEVER call `Platform.PostReply` (or `PostPrompt`/`UpdatePrompt`) with an empty body**: Slack drops empty Block Kit messages silently and the user sees nothing. The bot handler guards this in `internal/bot/handler.go`; preserve that guard when refactoring the response path
 12. **NEVER act on Slack DM events without verifying participation**: `internal/slack/connector.go` filters `message.im` events through `imAccessible()` (the `accessibleIMs` / `deniedIMs` caches). Slack occasionally delivers events from DMs the bot is not a member of; replying to those returns `channel_not_found` and looks like silence to the user
-13. **ALWAYS escape the Gemini tool-call loop with a text answer**: when `maxToolIterations` is hit while the model is still emitting function calls, retry once with `genReq.Tools = nil`. Without this fallback the last response carries no text and the user sees nothing
+13. **ALWAYS escape the Gemini tool-call loop with a text answer**: when `maxToolIterations` is hit while the model is still emitting function calls, retry once on a copy of the request (`finalReq`) with `Tools = nil` and an added message that tells the model to answer from what it has gathered. Without this fallback the last response carries no text and the user sees nothing
 14. **NEVER run a plugin write tool in execute mode outside `plugin.Registry.Approve`**: `Dispatch` only previews; `Approve` runs after the owner presses the button (or replies "승인" in the thread). The model has no tool that approves
 15. **NEVER log or post plugin form values**: `bot.FormSubmission.Values` and `plugin.CallRequest.Credentials` carry passwords. Keep Slack Socket Mode debug logging off (`socketmode.OptionDebug`), because it prints raw payloads
 
@@ -300,8 +304,7 @@ func (c *Connector) Start(done <-chan struct{}) error {
     return nil
 }
 
-func (c *Connector) Sync() error {
-    ctx := context.Background()
+func (c *Connector) Sync(ctx context.Context) error {
     // fetch, upsert documents
     if err := c.storage.UpsertDocument(doc); err != nil {
         return fmt.Errorf("myconnector: sync: upsert: %w", err)
