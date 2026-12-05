@@ -60,7 +60,6 @@ Set up Xylolabs Knowledge Engine from https://github.com/xylolabsinc/Xylolabs-Kn
 3. Ask me for the following credentials (do NOT make up placeholder values):
    - SLACK_BOT_TOKEN (xoxb-...)
    - SLACK_APP_TOKEN (xapp-...)
-   - SLACK_SIGNING_SECRET
    - GOOGLE_CREDENTIALS_FILE path (OAuth2 or service account JSON)
    - NOTION_API_KEY (ntn_...)
    - DISCORD_BOT_TOKEN (bot token from Discord Developer Portal)
@@ -168,7 +167,7 @@ Connectors are auto-enabled based on credential presence: there are no explicit 
 |----------|-------------|---------|
 | `SLACK_BOT_TOKEN` | Bot User OAuth Token (`xoxb-...`) | none |
 | `SLACK_APP_TOKEN` | App-Level Token for Socket Mode (`xapp-...`) | none |
-| `SLACK_SIGNING_SECRET` | Signing secret for request verification | none |
+| `SLACK_SIGNING_SECRET` | Read from the environment but not used by the service | none |
 | `SLACK_SYNC_INTERVAL` | How often to run a full sync pass | `5m` |
 
 Slack is auto-enabled when both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are set.
@@ -608,7 +607,7 @@ When files are shared in Slack channels or uploaded to Google Drive, the system 
 3. Under **Socket Mode**, enable Socket Mode and generate an App-Level Token with `connections:write`
 4. Under **Event Subscriptions**, subscribe to: `app_mention`, `message.channels`, `message.groups`, `message.im`, `channel_created`
 5. Install the app to your workspace and copy the Bot User OAuth Token (`xoxb-...`)
-6. Set `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, and `SLACK_SIGNING_SECRET` in your `.env`
+6. Set `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` in your `.env`
 
 The bot joins all public channels during each sync cycle and new channels in real-time via the `channel_created` event.
 
