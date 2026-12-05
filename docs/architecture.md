@@ -625,7 +625,7 @@ Each connector maintains its own rate limiter:
 | Source | Default rate | Mechanism |
 |--------|-------------|-----------|
 | Slack | 1 req/sec (Tier 3 methods) | `golang.org/x/time/rate` token bucket |
-| Google Drive/Docs/Sheets | 100 req/100s per user | Token bucket, respects `429` retry-after |
+| Google Drive/Docs/Sheets | 10 req/sec | Token bucket |
 | Notion | 3 req/sec | Token bucket |
 
 On `429 Too Many Requests`, the connector reads the `Retry-After` header and waits that long before retrying.
