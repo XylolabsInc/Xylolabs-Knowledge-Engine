@@ -56,7 +56,7 @@ Implements `kb.Storage` using SQLite + FTS5.
 
 Responsibilities:
 - Schema creation and migration on startup
-- `UpsertDocument`: inserts or replaces a document and updates the FTS5 virtual table atomically
+- `UpsertDocument`: inserts a document, or updates the existing row with the same `id`, and updates the FTS5 virtual table atomically
 - `Search`: queries the `fts_documents` FTS5 table, joins with `documents` for full fields, returns results ranked by column-weighted BM25 plus a recency bonus for documents under 90 days old, with snippets
 - `GetSyncState` / `SetSyncState`: cursor persistence for incremental sync
 - `UpsertAttachment` / `GetAttachments`: attachment record management
@@ -307,7 +307,7 @@ internal/slack Connector.Start() goroutine
     ▼
 internal/kb Storage.UpsertDocument(doc)
     │
-    ├── INSERT OR REPLACE INTO documents ...
+    ├── INSERT INTO documents ... ON CONFLICT(id) DO UPDATE ...
     └── triggers keep fts_documents in sync
     │
     ▼
@@ -482,7 +482,7 @@ Append to document
     ▼
 Storage.UpsertDocument(doc)
     │
-    ├── INSERT OR REPLACE INTO documents ...
+    ├── INSERT INTO documents ... ON CONFLICT(id) DO UPDATE ...
     └── triggers keep fts_documents in sync
         (FTS5 now indexes both original + extracted content)
 ```
@@ -587,7 +587,7 @@ A full re-index can be triggered by clearing the `sync_state` row for a source (
 
 ### Upsert semantics
 
-`UpsertDocument` uses `INSERT OR REPLACE` semantics. A document is identified by `(source, source_id)`. If the same source document is encountered again (e.g., an edited Slack message), the existing record is replaced and the FTS5 index is updated via triggers.
+`UpsertDocument` runs a single `INSERT ... ON CONFLICT(id) DO UPDATE` statement. A document is identified by `id`, which `Engine.Index` derives from `(source, source_id)` when the document has none. If the same source document is encountered again (e.g., an edited Slack message), the existing row is updated in place, keeping its `id`, `source` and `timestamp`, and the FTS5 index is updated via triggers.
 
 ---
 
