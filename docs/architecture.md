@@ -159,7 +159,7 @@ Additional behaviors:
 - **Reply length**: capped at 10,000 characters overall, then split into 3,000-character Slack Block Kit sections at paragraph or line boundaries
 - **Identity**: the system prompt tells the model to identify as "Xylolabs Knowledge Engine" and not to disclose backend models or internal tool names
 
-The bot only activates when `GEMINI_API_KEY` is set. If not configured, Slack ingestion still works.
+The bot only activates when `GEMINI_API_KEY` or `LLM_API_KEY` is set. Slack ingestion can still run without either key.
 
 ### `internal/tools`: Tool executor for write operations
 
@@ -257,7 +257,7 @@ Extracted content is:
 1. Read all environment variables
 2. Open `kb.Storage` (SQLite)
 3. Instantiate enabled connectors, passing them the storage handle
-4. (If `GEMINI_API_KEY` set) Initialize Gemini client and bot handler
+4. If `GEMINI_API_KEY` or `LLM_API_KEY` is set, initialize the LLM client and set up a bot handler for each enabled platform whose bot user lookup succeeds
 5. Start the HTTP API server
 6. Start the Worker scheduler
 7. Call `connector.Start(done)` on each enabled connector

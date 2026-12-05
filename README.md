@@ -508,7 +508,7 @@ This will:
 
 ## Chat Bot
 
-The Knowledge Engine provides chat bots for **Slack** and **Discord**. When `GEMINI_API_KEY` is set and the respective platform is enabled, the bot responds to:
+The Knowledge Engine provides chat bots for **Slack** and **Discord**. When `GEMINI_API_KEY` or `LLM_API_KEY` is set and the respective platform is enabled, the bot can respond to:
 
 - **@mentions**: mention the bot in any channel and ask a question
 - **Direct messages**: send the bot a DM
