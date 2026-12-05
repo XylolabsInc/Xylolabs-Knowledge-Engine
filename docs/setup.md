@@ -88,12 +88,6 @@ The bot joins all public channels during sync and new channels in real-time.
 3. Approve the permissions
 4. Copy the **Bot User OAuth Token** (starts with `xoxb-`). This is your `SLACK_BOT_TOKEN`
 
-### 2f. Copy the Signing Secret
-
-1. In the left sidebar, click **Basic Information**
-2. Scroll to **App Credentials**
-3. Copy the **Signing Secret**. This is your `SLACK_SIGNING_SECRET`
-
 ---
 
 ## 3. Set Up Google Workspace (Optional)
@@ -249,7 +243,6 @@ KB_REPO_DIR=/opt/knowledge
 SLACK_ENABLED=true
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
-SLACK_SIGNING_SECRET=...
 SLACK_SYNC_INTERVAL=60s   # Code default: 5m; .env.example overrides to 60s
 
 # Google (optional)

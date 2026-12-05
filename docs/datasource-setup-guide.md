@@ -59,7 +59,7 @@ xylolabs-kb connects to Slack, Google Workspace, Notion, and Discord, and each n
 - A browser logged in to that workspace at [slack.com](https://slack.com).
 - The xylolabs-kb service running or about to be configured.
 
-**App vs. Bot:** A Slack *App* is the container: it holds settings, permissions, and credentials. A *Bot* is a workspace member created when you install the app. The Bot is what joins channels and reads messages. You need three separate credentials: the **Bot User OAuth Token** (identifies the bot user), the **App-Level Token** (used for the real-time Socket Mode connection), and the **Signing Secret**.
+**App vs. Bot:** A Slack *App* is the container: it holds settings, permissions, and credentials. A *Bot* is a workspace member created when you install the app. The Bot is what joins channels and reads messages. You need two separate credentials: the **Bot User OAuth Token** (identifies the bot user) and the **App-Level Token** (used for the real-time Socket Mode connection). The service reads `SLACK_SIGNING_SECRET` but never uses it, so you can skip the Signing Secret.
 
 ---
 
@@ -77,7 +77,7 @@ xylolabs-kb connects to Slack, Google Workspace, Notion, and Discord, and each n
 
 5. Click **Create App**.
 
-6. You are now on the **Basic Information** page for your new app. Keep this browser tab open: you will return here during this setup.
+6. You are now on the **Basic Information** page for your new app. Keep this browser tab open: sections 1.2 to 1.5 use this app's settings pages.
 
 ---
 
@@ -173,16 +173,6 @@ Install the app to your workspace to generate the Bot User OAuth Token.
 
    This is your `SLACK_BOT_TOKEN`. Store it securely: it grants the bot all the permissions you configured in the scopes section.
 
-5. Next, get the **Signing Secret**. In the left sidebar, click **Basic Information**.
-
-6. Scroll down to the **App Credentials** section. You will see several fields:
-   - **App ID**: not needed for xylolabs-kb
-   - **Client ID**: not needed
-   - **Client Secret**: not needed
-   - **Signing Secret**: click **Show** next to the hidden value, then copy it.
-
-   This is your `SLACK_SIGNING_SECRET`, a hex string.
-
 ---
 
 ### 1.6 Inviting the Bot to Channels
@@ -221,9 +211,6 @@ SLACK_BOT_TOKEN=xoxb-your-bot-token-here
 # App-Level Token — generated when enabling Socket Mode
 # Starts with xapp-
 SLACK_APP_TOKEN=xapp-your-app-token-here
-
-# Signing Secret — from Basic Information > App Credentials
-SLACK_SIGNING_SECRET=your-signing-secret-here
 
 # How often to run a full sync pass (backfill / catch-up)
 # Valid units: s (seconds), m (minutes), h (hours)
@@ -1136,7 +1123,7 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 | `SLACK_ENABLED` | No | Enable Slack connector | `true` | n/a |
 | `SLACK_BOT_TOKEN` | Yes (if Slack enabled) | Bot User OAuth Token | `xoxb-...` | api.slack.com/apps → OAuth & Permissions → Bot User OAuth Token |
 | `SLACK_APP_TOKEN` | Yes (if Slack enabled) | App-Level Token for Socket Mode | `xapp-...` | api.slack.com/apps → Socket Mode → App-Level Token |
-| `SLACK_SIGNING_SECRET` | Yes (if Slack enabled) | Request signing secret | 32-char hex | api.slack.com/apps → Basic Information → App Credentials → Signing Secret |
+| `SLACK_SIGNING_SECRET` | No | Read from the environment but not used | n/a | n/a |
 | `SLACK_SYNC_INTERVAL` | No | Polling interval for backfill | `60s` | n/a (e.g., 30s, 2m, 1h) |
 | `GOOGLE_ENABLED` | No | Enable Google Workspace connector | `false` | n/a |
 | `GOOGLE_CREDENTIALS_FILE` | Yes (if Google enabled) | Path to credentials JSON | `./credentials.json` | Google Cloud Console → Credentials → Download |
@@ -1189,7 +1176,6 @@ The `.env` file is for local development. For production:
 |-------|---------------------|---------------|
 | `SLACK_BOT_TOKEN` | Annually or on team member departure | Reinstall the Slack app; a new token is generated |
 | `SLACK_APP_TOKEN` | Annually | Delete the App-Level Token in Socket Mode settings and create a new one |
-| `SLACK_SIGNING_SECRET` | If compromised | Rotate from Basic Information → App Credentials → Rotate |
 | `NOTION_API_KEY` | Annually | Click "Regenerate" in the integration settings |
 | Google service account key | Every 90 days | Create a new key in Cloud Console; delete the old one |
 | Google OAuth2 token | Auto-refreshes | Manually revoke at [myaccount.google.com/permissions](https://myaccount.google.com/permissions) if needed |
