@@ -389,7 +389,7 @@ When users attach files to messages they send to the bot, the system extracts co
 ### Rate Limiting
 
 - **Tier**: Gemini API limits depend on your billing plan (free tier: 60 requests/minute)
-- **Handling**: If rate limit is hit, the bot replies with "I'm handling too many requests. Please try again in a moment."
+- **Handling**: The Gemini client retries a 429 or 5xx response (3 attempts in all, waiting 1 second and then 2 seconds between them). If the last attempt fails, the bot replies with `An error occurred:` followed by the client's error text, such as `gemini: API error 429 ...`
 
 ### Timeout
 
@@ -404,7 +404,9 @@ The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel:
 
 ## Troubleshooting
 
-### "I can't process that message right now"
+### The bot replies "An error occurred: ..."
+
+The text after the colon is the error returned by the Gemini client.
 
 **Causes:**
 - Gemini API key is invalid or expired
