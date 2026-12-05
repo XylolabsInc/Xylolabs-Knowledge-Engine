@@ -123,7 +123,7 @@ Best for indexing a personal or small team workspace.
 3. Application type: **Desktop app**
 4. Click **Create** and download the JSON file
 5. Set `GOOGLE_CREDENTIALS_FILE` to the path of that JSON file
-6. On first run, the bot prints an authorization URL. Open it in a browser, sign in with the Google account whose Drive you want to index, and grant the requested permissions. The OAuth token is saved to `GOOGLE_TOKEN_FILE` and reused on subsequent runs.
+6. Create the OAuth token outside the service, for the Google account whose Drive you want to index. Use the OAuth client from `GOOGLE_CREDENTIALS_FILE`, because the service refreshes the token with that client's ID and secret. Save the token at the path in `GOOGLE_TOKEN_FILE` as JSON that decodes into the Go `oauth2.Token` type. The service has no consent flow: it reads that file when it starts and never writes it. If the file is missing or cannot be parsed, the Google connector does not start.
 
 **Required OAuth scopes:**
 - `https://www.googleapis.com/auth/drive.readonly`
@@ -286,13 +286,7 @@ Expected startup log output:
 2025-12-01T09:00:15Z INFO sync complete source=slack documents_indexed=1247 duration_ms=14203
 ```
 
-If you enabled Google and it is the first run with OAuth2, you will see:
-
-```
-2025-12-01T09:00:00Z INFO google auth required url=https://accounts.google.com/o/oauth2/...
-```
-
-Open that URL and complete the OAuth flow. The service then continues.
+If you use Google OAuth2 credentials, the token file at `GOOGLE_TOKEN_FILE` must already exist. The service has no consent flow and does not create it. When the file is missing or cannot be parsed, the log has a `failed to initialize google connector` error and the service runs without Google.
 
 ### Verify the API is up
 
@@ -427,7 +421,7 @@ Check that `SLACK_APP_TOKEN` starts with `xapp-` (not `xoxb-`). App-level tokens
 
 ### Google: "invalid_grant" on token refresh
 
-The OAuth token has expired or been revoked. Delete `GOOGLE_TOKEN_FILE` and restart the service to re-authorize.
+The OAuth token has expired or been revoked. The service has no consent flow and never writes `GOOGLE_TOKEN_FILE`. Replace the file with a new token created outside the service, then restart the service. With the file deleted, the Google connector does not start.
 
 ### Google: "insufficientPermissions"
 
