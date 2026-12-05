@@ -414,7 +414,7 @@ launchctl load ~/Library/LaunchAgents/com.xylolabs.kb.plist
 
 ### Slack: "not_in_channel" errors during sync
 
-The bot must be invited to each channel it indexes. In Slack, `/invite @xylolabs-kb` in each channel you want monitored.
+The sync joins public channels itself, which needs the `channels:join` scope. The bot must be invited to each private channel it indexes: in Slack, run `/invite @xylolabs-kb` in each private channel you want indexed.
 
 ### Slack: Socket Mode connection drops repeatedly
 
