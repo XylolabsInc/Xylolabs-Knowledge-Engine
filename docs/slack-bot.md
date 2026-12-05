@@ -139,7 +139,7 @@ The bot supports Gemini function calling to perform write operations on Google D
 | `delete_drive_file` | Delete a file or folder from Google Drive | `file_id` (required) |
 | `rename_drive_file` | Rename a file or folder in Google Drive | `file_id` (required), `new_name` (required) |
 | `edit_google_doc` | Replace content of an existing Google Doc | `file_id` (required), `content` (required) |
-| `create_notion_page` | Create a new Notion page | `title` (required), `content` (required), `parent_page_id` (optional) |
+| `create_notion_page` | Create a new Notion page | `title` (required), `content` (required), `parent_page_id` (required in practice: an empty value is rejected) |
 | `update_notion_page` | Append content to an existing Notion page | `page_id` (required), `content` (required) |
 
 #### Tool Calling Flow
