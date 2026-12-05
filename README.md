@@ -493,11 +493,11 @@ export SERVER_HOST=kb.example.com
 ```
 
 This will:
-1. Build the Go binary for linux/arm64
-2. Upload to the AWS server
-3. Copy the nginx configuration to `/etc/nginx/sites-available/`
-4. Enable the site and reload nginx
-5. Verify the service is healthy
+1. Build `xylolabs-kb` and `kb-gen` for linux/arm64
+2. Upload both binaries, the KB generation scripts, and the systemd unit to the AWS server
+3. Restart the service and verify that it is healthy
+4. Copy the nginx configuration to `/etc/nginx/sites-available/`
+5. Enable the site and reload nginx
 
 ## Chat Bot
 
