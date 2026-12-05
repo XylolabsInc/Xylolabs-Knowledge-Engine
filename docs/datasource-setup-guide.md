@@ -203,27 +203,7 @@ The bot can only read messages from channels it has been invited to. Installing 
 
 5. Repeat for every channel you want indexed.
 
-**Finding Channel IDs for `SLACK_CHANNELS`:**
-
-The `SLACK_CHANNELS` environment variable accepts **channel IDs**, not channel names. Channel IDs are stable identifiers (like `C01ABC1234D`) that do not change even if the channel is renamed.
-
-To find a channel's ID:
-
-- **Method 1 (Slack web/desktop app):** Right-click the channel name in the left sidebar and select **Copy link** (or **View channel details** then **Copy channel ID** if your client shows that option). The link looks like `https://yourworkspace.slack.com/archives/C01ABC1234D`. The ID is the `C01...` part at the end.
-
-- **Method 2 (API):** After configuring your bot token, call:
-  ```bash
-  curl -H "Authorization: Bearer xoxb-your-bot-token" \
-       "https://slack.com/api/conversations.list?types=public_channel,private_channel&limit=200"
-  ```
-  This returns a JSON array of channels, each with an `id` field. Pipe to `jq '.channels[] | {id, name}'` for a readable list.
-
-- **Method 3 (URL):** Open Slack in a browser. Navigate to the channel. The URL bar will show `https://app.slack.com/client/T.../C...`. The `C...` portion is the channel ID.
-
-**`SLACK_CHANNELS` behavior:**
-- If set to a comma-separated list of channel IDs (e.g., `C01ABC123,C02DEF456`), the bot only syncs those specific channels.
-- If left empty, the bot syncs all channels it has been invited to.
-- Setting a specific list is recommended for production to avoid accidentally indexing sensitive channels.
+**Which channels are indexed:** `SLACK_CHANNELS` is not read, and no other setting limits the channels. Each sync lists every channel that `conversations.list` returns, public and private, archived ones included, and tries to read the history of each one. The read fails for a channel the bot is not a member of, and the sync logs a warning and moves on. The real-time listener indexes the channel messages the bot receives. A private channel is indexed only if the bot has been invited to it.
 
 ---
 
@@ -248,10 +228,6 @@ SLACK_SIGNING_SECRET=your-signing-secret-here
 # How often to run a full sync pass (backfill / catch-up)
 # Valid units: s (seconds), m (minutes), h (hours)
 SLACK_SYNC_INTERVAL=60s
-
-# Comma-separated channel IDs to monitor. Leave empty to monitor all channels the bot is in.
-# Example: SLACK_CHANNELS=C01ABC1234D,C02DEF5678E
-SLACK_CHANNELS=
 ```
 
 ---
@@ -315,7 +291,7 @@ If you see `ERROR` lines mentioning Slack, the error message will indicate which
 
 **"not_in_channel" errors during sync**
 
-The bot was not invited to a channel it is attempting to read. In the Slack app, go to the channel and type `/invite @YourBotName`. Repeat for each channel listed in `SLACK_CHANNELS`.
+The bot was not invited to a channel it is attempting to read. In the Slack app, go to the channel and type `/invite @YourBotName`.
 
 **Socket Mode connection drops immediately on startup**
 
@@ -1162,7 +1138,6 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 | `SLACK_APP_TOKEN` | Yes (if Slack enabled) | App-Level Token for Socket Mode | `xapp-...` | api.slack.com/apps → Socket Mode → App-Level Token |
 | `SLACK_SIGNING_SECRET` | Yes (if Slack enabled) | Request signing secret | 32-char hex | api.slack.com/apps → Basic Information → App Credentials → Signing Secret |
 | `SLACK_SYNC_INTERVAL` | No | Polling interval for backfill | `60s` | n/a (e.g., 30s, 2m, 1h) |
-| `SLACK_CHANNELS` | No | Channel IDs to monitor (empty = all) | `C01ABC123,C02DEF456` | Channel URL or `/invite` flow |
 | `GOOGLE_ENABLED` | No | Enable Google Workspace connector | `false` | n/a |
 | `GOOGLE_CREDENTIALS_FILE` | Yes (if Google enabled) | Path to credentials JSON | `./credentials.json` | Google Cloud Console → Credentials → Download |
 | `GOOGLE_TOKEN_FILE` | Yes (OAuth2 credentials only) | Path to the OAuth2 token file | `./token.json` | n/a (create it outside xylolabs-kb, which only reads it) |

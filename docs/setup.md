@@ -251,7 +251,6 @@ SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
 SLACK_SIGNING_SECRET=...
 SLACK_SYNC_INTERVAL=60s   # Code default: 5m; .env.example overrides to 60s
-SLACK_CHANNELS=   # leave empty to monitor all channels the bot is in
 
 # Google (optional)
 GOOGLE_ENABLED=false
@@ -421,7 +420,7 @@ launchctl load ~/Library/LaunchAgents/com.xylolabs.kb.plist
 
 ### Slack: "not_in_channel" errors during sync
 
-The bot must be invited to each channel it indexes. In Slack, `/invite @xylolabs-kb` in each channel you want monitored. If `SLACK_CHANNELS` is set, only those channels are attempted.
+The bot must be invited to each channel it indexes. In Slack, `/invite @xylolabs-kb` in each channel you want monitored.
 
 ### Slack: Socket Mode connection drops repeatedly
 
@@ -446,7 +445,6 @@ Double-check the page ID from the URL. Notion page URLs end in a hyphenated titl
 ### High disk usage
 
 Check `ATTACHMENT_PATH`: all file attachments are stored locally. To reduce disk usage:
-- Set `SLACK_CHANNELS` to index only high-value channels
 - Set `GOOGLE_DRIVE_FOLDERS` to index only specific folders
 - Implement a retention policy by periodically deleting old attachment files and clearing their `local_path` in the database
 
