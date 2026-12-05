@@ -195,6 +195,7 @@ The **MESSAGE_CONTENT** privileged gateway intent must be enabled in the [Discor
 | `GOOGLE_TOKEN_FILE` | Path to the OAuth2 token file | `token.json` |
 | `GOOGLE_SYNC_INTERVAL` | How often to poll for changes | `15m` |
 | `GOOGLE_DRIVE_FOLDERS` | Comma-separated Drive folder IDs to index (empty = all accessible) | none |
+| `GOOGLE_SCOPES` | Comma-separated OAuth scopes the connector requests; replaces the defaults | `drive`, `documents`, `spreadsheets`, `presentations`, `calendar`, `tasks`, `gmail.send` (each under `https://www.googleapis.com/auth/`) |
 
 Google is auto-enabled when `GOOGLE_CREDENTIALS_FILE` exists on disk.
 
@@ -646,7 +647,7 @@ The bot joins all public channels during each sync cycle and new channels in rea
 
 The connector supports both **OAuth2** (for user-delegated access) and **Service Account** (for domain-wide delegation in Google Workspace organizations).
 
-**Required API scopes:**
+**Default API scopes** (set `GOOGLE_SCOPES` to a comma-separated list to replace them):
 
 | Scope | Purpose |
 |-------|---------|
@@ -654,12 +655,14 @@ The connector supports both **OAuth2** (for user-delegated access) and **Service
 | `https://www.googleapis.com/auth/documents` | Read and write Google Docs content |
 | `https://www.googleapis.com/auth/spreadsheets` | Read and write Google Sheets content |
 | `https://www.googleapis.com/auth/presentations` | Read and write Google Slides content |
-| `https://www.googleapis.com/auth/calendar.readonly` | Read Google Calendar events |
+| `https://www.googleapis.com/auth/calendar` | Read and write Google Calendar events |
+| `https://www.googleapis.com/auth/tasks` | Read and write Google Tasks |
+| `https://www.googleapis.com/auth/gmail.send` | Send email with the `send_email` tool |
 
 **Setup steps (OAuth2):**
 
 1. In [Google Cloud Console](https://console.cloud.google.com), create or select a project
-2. Enable the **Google Drive API**, **Google Docs API**, and **Google Sheets API**
+2. Enable the **Google Drive API** and **Google Calendar API** (each sync reads both), plus the **Google Docs**, **Sheets**, **Slides**, **Tasks** and **Gmail** APIs for the bot's tools
 3. Under **APIs & Services > Credentials**, create an OAuth 2.0 Client ID (Desktop application)
 4. Download the credentials JSON and set `GOOGLE_CREDENTIALS_FILE` to its path
 5. Create the OAuth2 token outside the service and save it at `GOOGLE_TOKEN_FILE`. The service only reads that file and has no consent flow
