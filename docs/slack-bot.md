@@ -95,7 +95,7 @@ Load KB context from markdown repo
         ▼
 Build Gemini prompt
         │
-        ├── System prompt (Korean default, English if asked)
+        ├── System prompt (built-in, English default, replies in the user's language)
         ├── KB indexes + relevant details as context
         ├── Include thread history (up to 20 messages)
         ├── Include attached images if any
