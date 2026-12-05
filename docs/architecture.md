@@ -70,7 +70,7 @@ Implements `kb.Connector` for Slack.
 
 Two modes run concurrently:
 
-1. **Socket Mode listener** (`Start`): opens a WebSocket connection to Slack's Socket Mode API. Receives real-time events (`message`, `app_mention`, `channel_created`) and ingests messages as `Document` values via `storage.UpsertDocument`.
+1. **Socket Mode listener** (`Start`): opens a WebSocket connection to Slack's Socket Mode API. Handles real-time `message`, `channel_created` and `channel_rename` events (an `app_mention` event has no handler; a mention of the bot is detected in the text of the `message` event) and ingests messages as `Document` values via `engine.Index`.
 
 2. **Periodic full sync** (`Sync`): called by the Worker scheduler at `SLACK_SYNC_INTERVAL`. Uses `conversations.history` and `conversations.replies` to fetch messages the bot may have missed (e.g., posted while the process was down). Respects the `SyncState` cursor (a Slack timestamp string) to fetch only new messages.
 
@@ -140,7 +140,7 @@ Routes:
 Implements Slack bot response logic (requires `GEMINI_API_KEY` or `LLM_API_KEY`; `KB_REPO_DIR` is optional, and without it the bot loads no repo context and saves no LEARN blocks).
 
 Responsibilities:
-- Listen for `app_mention` and `message.im` events
+- Handle @mentions, DMs and replies in tracked threads, which the Slack connector forwards from `message` events
 - Extract user questions and attached files
 - Load knowledge context from the markdown KB repo via `kbrepo.Reader`
 - Build Gemini prompt with KB context + user question + attachment content
@@ -305,7 +305,11 @@ internal/slack Connector.Start() goroutine
     │
     │  parse event → build kb.Document
     ▼
-internal/kb Storage.UpsertDocument(doc)
+internal/kb Engine.Index(doc)
+    │
+    │  set id and indexed_at, normalize channel
+    ▼
+Storage.UpsertDocument(doc)
     │
     ├── INSERT INTO documents ... ON CONFLICT(id) DO UPDATE ...
     └── triggers keep fts_documents in sync
@@ -330,7 +334,7 @@ connector.Sync()
     ├── Storage.GetSyncState(source) → cursor
     │
     ├── External API call (paginated, rate-limited)
-    │       ├── page 1 → []Document → Storage.UpsertDocument × N
+    │       ├── page 1 → []Document → Engine.Index × N
     │       ├── page 2 → ...
     │       └── page N → ...
     │
@@ -368,7 +372,7 @@ JSON response
 Slack platform
     │
     │  WebSocket event (Socket Mode)
-    │  event type: app_mention or message.im or thread reply
+    │  event type: message (an @mention, a DM or a thread reply)
     ▼
 internal/slack Connector
     │
