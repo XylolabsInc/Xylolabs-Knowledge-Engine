@@ -119,7 +119,7 @@ Scopes define what data and actions the bot is authorized to perform. If the bot
 | `channels:join` | Allows the bot to join public channels | Required for auto-join: each sync joins the public channels the bot is not in, and the `channel_created` event joins a new channel right away |
 | `groups:history` | Allows reading messages in private channels (groups) the bot has been invited to | Required to index private channel content; without this the bot can only read public channels |
 | `groups:read` | Allows listing private channels the bot belongs to | Required to enumerate private channels for sync; pairs with `groups:history` |
-| `im:history` | Allows reading direct messages sent to the bot | Required if you want the bot to index direct messages it receives |
+| `im:history` | Allows reading direct messages sent to the bot | Required for the bot to receive direct messages. A DM that the bot handles is not indexed |
 | `im:read` | Allows listing direct message conversations involving the bot | Required to enumerate DM conversations; pairs with `im:history` |
 | `mpim:history` | Allows reading group direct messages (multi-party DMs) the bot is part of | Required if you want to index multi-person DM threads |
 | `mpim:read` | Allows listing group direct message conversations | Required to look up a group DM's name when one of its messages is indexed; the sync does not list group DMs; pairs with `mpim:history` |
@@ -151,7 +151,7 @@ Event Subscriptions tell Slack which real-time events to deliver to your app. In
 |-------|-----------------|------------------|
 | `message.channels` | A new message is posted in a public channel the bot is a member of | Enables real-time ingestion of new public channel messages without waiting for the next polling cycle |
 | `message.groups` | A new message is posted in a private channel the bot has been invited to | Same as above, for private channels |
-| `message.im` | A new direct message is sent to the bot | Enables real-time ingestion of DMs if DM indexing is desired |
+| `message.im` | A new direct message is sent to the bot | With the bot on (`GEMINI_API_KEY` or `LLM_API_KEY` is set and Slack's `auth.test` call succeeds at startup), the bot answers the DM and the connector does not index it. With the bot off, the connector indexes the DM in real time |
 | `message.mpim` | A new message is posted in a group DM the bot is part of | Enables real-time ingestion of group DMs |
 | `channel_created` | A new channel is created | Lets the connector join the new channel right away instead of waiting for the next sync |
 | `channel_rename` | A channel is renamed | Updates the channel name stored on that channel's documents |
@@ -1169,7 +1169,7 @@ The `.env` file is for local development. For production:
 
 ### Principle of least privilege
 
-- **Slack**: Only add the scopes you use. If you do not need to index DMs, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
+- **Slack**: Only add the scopes you use. If the bot does not need to answer direct messages, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
 - **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. xylolabs-kb only sends mail through Gmail and never reads it, so `gmail.readonly` is not needed. Share only the Drive folders you want indexed with the service account. `GOOGLE_DRIVE_FOLDERS` limits only the full sync that runs when no cursor is saved (the first sync). The change syncs after it have no folder filter.
 - **Notion**: Enable only "Read content". Add "Read user information" only if you need author attribution.
 - **Discord**: Only grant the bot permissions it needs. For read-only indexing, omit **Send Messages**, **Add Reactions**, and **Attach Files** if those features are not used. Disable **SERVER MEMBERS INTENT** if user name resolution is not required.
