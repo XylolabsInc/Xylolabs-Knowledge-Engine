@@ -137,7 +137,7 @@ Routes:
 
 ### `internal/bot`: Slack bot handler
 
-Implements Slack bot response logic (requires `GEMINI_API_KEY` and `KB_REPO_DIR`).
+Implements Slack bot response logic (requires `GEMINI_API_KEY` or `LLM_API_KEY`; `KB_REPO_DIR` is optional, and without it the bot loads no repo context and saves no LEARN blocks).
 
 Responsibilities:
 - Listen for `app_mention` and `message.im` events
