@@ -159,7 +159,7 @@ Connectors are auto-enabled based on credential presence: there are no explicit 
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `GOOGLE_IMPERSONATE_EMAIL` | Workspace user to impersonate via domain-wide delegation | none |
+| `GOOGLE_IMPERSONATE_EMAIL` | Workspace user the Calendar, Tasks and Gmail clients impersonate via domain-wide delegation (service account credentials only). Also the sender of `send_email`, which fails when this is empty, whatever the credential type | none |
 | `GOOGLE_DEFAULT_CALENDAR_ID` | Calendar the bot reads and writes events against | none |
 
 ### Slack
@@ -645,7 +645,7 @@ The bot joins all public channels during each sync cycle and new channels in rea
 
 ### Google Workspace
 
-The connector supports both **OAuth2** (for user-delegated access) and **Service Account** (for domain-wide delegation in Google Workspace organizations).
+The connector supports both **OAuth2** (for user-delegated access) and **Service Account** credentials. Domain-wide delegation is optional and applies only to Calendar, Tasks and Gmail.
 
 **Default API scopes** (set `GOOGLE_SCOPES` to a comma-separated list to replace them):
 
@@ -670,8 +670,9 @@ The connector supports both **OAuth2** (for user-delegated access) and **Service
 **Setup steps (Service Account):**
 
 1. Create a Service Account under **IAM & Admin > Service Accounts**
-2. Grant it domain-wide delegation and add the scopes above in the Google Workspace Admin Console
+2. Optional: to let Calendar, Tasks and Gmail act as one user, grant it domain-wide delegation for `calendar`, `tasks` and `gmail.send` in the Google Workspace Admin Console and set `GOOGLE_IMPERSONATE_EMAIL` (Drive, Docs, Sheets and Slides run as the service account itself)
 3. Download the service account key JSON and set `GOOGLE_CREDENTIALS_FILE` to its path
+4. Share the Drive folders you want indexed with the `client_email` address in that key (Drive requests run as the service account itself)
 
 ### Notion
 
