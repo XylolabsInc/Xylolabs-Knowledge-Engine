@@ -243,19 +243,23 @@ KB_REPO_DIR=/opt/knowledge
 # Slack (auto-enabled when both SLACK_BOT_TOKEN and SLACK_APP_TOKEN are set)
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
-SLACK_SYNC_INTERVAL=60s   # Code default: 5m; .env.example overrides to 60s
+# Code default: 1h; .env.example overrides to 60s
+SLACK_SYNC_INTERVAL=60s
 
 # Google (optional; auto-enabled when the file named by GOOGLE_CREDENTIALS_FILE exists)
 GOOGLE_CREDENTIALS_FILE=./credentials.json
 GOOGLE_TOKEN_FILE=./token.json
-GOOGLE_SYNC_INTERVAL=5m    # Code default: 15m; .env.example overrides to 5m
-GOOGLE_DRIVE_FOLDERS=  # leave empty for all accessible
+# Code default: 15m; .env.example overrides to 5m
+GOOGLE_SYNC_INTERVAL=5m
+# leave empty for all accessible
+GOOGLE_DRIVE_FOLDERS=
 # Workspace user for Calendar, Tasks and Gmail (service account credentials only). The send_email tool needs it.
 GOOGLE_IMPERSONATE_EMAIL=
 
 # Notion (optional; auto-enabled when NOTION_API_KEY is set)
 NOTION_API_KEY=ntn_...
-NOTION_SYNC_INTERVAL=5m    # Code default: 10m; .env.example overrides to 5m
+# Code default: 10m; .env.example overrides to 5m
+NOTION_SYNC_INTERVAL=5m
 NOTION_ROOT_PAGES=abc123,def456
 ```
 

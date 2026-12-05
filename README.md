@@ -168,11 +168,11 @@ Connectors are auto-enabled based on credential presence: there are no `SLACK_EN
 | `SLACK_BOT_TOKEN` | Bot User OAuth Token (`xoxb-...`) | none |
 | `SLACK_APP_TOKEN` | App-Level Token for Socket Mode (`xapp-...`) | none |
 | `SLACK_SIGNING_SECRET` | Read from the environment but not used by the service | none |
-| `SLACK_SYNC_INTERVAL` | How often to run a full sync pass | `5m` |
+| `SLACK_SYNC_INTERVAL` | How often to run a full sync pass | `1h` |
 
 Slack is auto-enabled when both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are set.
 
-`.env.example` sets `SLACK_SYNC_INTERVAL=60s` for faster iteration during development; the code default is `5m`.
+`.env.example` sets `SLACK_SYNC_INTERVAL=60s`; the code default is `1h`.
 
 ### Discord
 
@@ -371,7 +371,7 @@ curl http://localhost:8080/api/v1/sources
   "sources": [
     {
       "name": "slack",
-      "interval": "5m0s",
+      "interval": "1h0m0s",
       "last_run": "2025-12-01T14:32:00Z",
       "run_count": 42,
       "err_count": 0,
