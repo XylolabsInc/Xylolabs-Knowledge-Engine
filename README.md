@@ -552,13 +552,13 @@ The bot:
 
 | Scope | Purpose |
 |-------|---------|
-| `app_mentions:read` | Detect when users @mention the bot |
 | `chat:write` | Post replies to channels |
 | `files:read` | Read file attachments sent to the bot |
 | `files:write` | Upload screenshots and files to channels |
 | `im:history` | Read DM messages |
 | `im:read` | Access DM channels |
 | `im:write` | Send DM replies |
+| `reactions:write` | Add emoji reactions to messages |
 
 ### File Content Extraction
 
@@ -603,9 +603,9 @@ When files are shared in Slack channels or uploaded to Google Drive, the system 
 **Setup steps:**
 
 1. Go to [api.slack.com/apps](https://api.slack.com/apps) and create a new app
-2. Under **OAuth & Permissions**, add all Bot Token Scopes listed above
+2. Under **OAuth & Permissions**, add all Bot Token Scopes listed above and the scopes under [Required Additional Slack Bot Scopes](#required-additional-slack-bot-scopes)
 3. Under **Socket Mode**, enable Socket Mode and generate an App-Level Token with `connections:write`
-4. Under **Event Subscriptions**, subscribe to: `app_mention`, `message.channels`, `message.groups`, `message.im`, `channel_created`
+4. Under **Event Subscriptions**, subscribe to: `message.channels`, `message.groups`, `message.im`, `channel_created`, `channel_rename`
 5. Install the app to your workspace and copy the Bot User OAuth Token (`xoxb-...`)
 6. Set `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` in your `.env`
 

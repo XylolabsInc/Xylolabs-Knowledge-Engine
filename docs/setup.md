@@ -46,7 +46,6 @@ go build -o bin/xylolabs-kb ./cmd/xylolabs-kb/
 
 | Scope | Purpose |
 |-------|---------|
-| `app_mentions:read` | Detect @mentions in channels |
 | `channels:history` | Read messages in public channels |
 | `channels:join` | Auto-join public channels |
 | `channels:read` | List public channels |
@@ -54,9 +53,11 @@ go build -o bin/xylolabs-kb ./cmd/xylolabs-kb/
 | `groups:history` | Read messages in private channels (where invited) |
 | `groups:read` | List private channels |
 | `files:read` | Download file attachments |
+| `files:write` | Upload screenshots and files the bot produces |
 | `im:history` | Read DM message history |
 | `im:read` | Access DM channels |
 | `im:write` | Send DM replies |
+| `reactions:write` | Add emoji reactions to messages |
 | `users:read` | Look up user display names |
 | `users:read.email` | Look up user email addresses |
 
@@ -72,11 +73,11 @@ go build -o bin/xylolabs-kb ./cmd/xylolabs-kb/
 1. In the left sidebar, click **Event Subscriptions**
 2. Toggle **Enable Events** to On
 3. Under **Subscribe to bot events**, add:
-   - `app_mention`
    - `message.channels`
    - `message.groups`
    - `message.im`
    - `channel_created`
+   - `channel_rename`
 4. Click **Save Changes**
 
 The bot joins all public channels during sync and new channels in real-time.
