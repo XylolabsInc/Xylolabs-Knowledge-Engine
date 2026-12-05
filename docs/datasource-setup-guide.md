@@ -756,7 +756,7 @@ Notion integrations are **internal** (private to your workspace) and use a singl
 
 ### 3.3 Finding Page IDs
 
-The `NOTION_ROOT_PAGES` environment variable requires the **page IDs** of the root pages you have shared with the integration. A page ID is a 32-character hexadecimal string that uniquely identifies a page in Notion.
+The `NOTION_ROOT_PAGES` environment variable takes the **page IDs** of the root pages you have shared with the integration. It is optional: when it is empty, the connector lists every page the integration can access through the Notion Search API. A page ID is a 32-character hexadecimal string that uniquely identifies a page in Notion.
 
 **Method 1: From the browser URL**
 
@@ -823,7 +823,7 @@ NOTION_API_KEY=ntn_your-notion-api-key-here
 # Valid units: s (seconds), m (minutes), h (hours)
 NOTION_SYNC_INTERVAL=5m
 
-# Comma-separated root page IDs to index.
+# Optional. Comma-separated root page IDs to index. When empty, every page the integration can access is indexed.
 # The connector recursively indexes all child pages and databases under each root.
 # Example:
 #   NOTION_ROOT_PAGES=abc123def456abc123def456abc123de,fedcba987654fedcba987654fedcba98
@@ -1134,7 +1134,7 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 | `GOOGLE_IMPERSONATE_EMAIL` | No | Workspace user the Calendar, Tasks and Gmail clients act as, and the sender of `send_email` | `kb-bot@yourcompany.com` | A user in your Google Workspace domain |
 | `NOTION_API_KEY` | Yes (if Notion enabled) | Internal Integration Token | `ntn_...` | notion.so/my-integrations → [integration] → Internal Integration Token |
 | `NOTION_SYNC_INTERVAL` | No | Polling interval for page changes | `5m` | n/a |
-| `NOTION_ROOT_PAGES` | Yes (if Notion enabled) | Root page IDs to crawl | `abc123...,def456...` | Notion page URL → last 32-char hex segment |
+| `NOTION_ROOT_PAGES` | No | Root page IDs to crawl (empty = every page the integration can access) | `abc123...,def456...` | Notion page URL → last 32-char hex segment |
 | `DISCORD_BOT_TOKEN` | Yes (if Discord enabled) | Bot User Token | (long alphanumeric string) | discord.com/developers/applications → [app] → Bot → Reset Token |
 | `DISCORD_GUILD_ID` | Yes (if Discord enabled) | Server (Guild) ID | `123456789012345678` | Discord client → Developer Mode → right-click server → Copy Server ID |
 | `DISCORD_SYNC_INTERVAL` | No | Polling interval for new messages | `5m` | n/a (e.g., 30s, 2m, 1h) |
