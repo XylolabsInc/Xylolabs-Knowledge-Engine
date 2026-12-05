@@ -595,12 +595,19 @@ A full re-index can be triggered by clearing the `sync_state` row for a source (
 
 ### Connector errors
 
-Sync errors are logged at `ERROR` level but do not crash the service. The worker scheduler continues to fire on the next interval, so a transient API outage does not require a process restart.
+Sync errors do not crash the service. The worker scheduler logs a failed sync at `WARN` level (`job failed`, then `scheduled job run failed`, or `initial job run failed` for the run at startup), and the Google connector also logs `drive list files failed` at `ERROR` first when a full-sync file listing fails. The scheduler continues to fire on the next interval, so a transient API outage does not require a process restart.
 
 ```go
-if err := connector.Sync(); err != nil {
-    slog.Error("sync failed", "source", connector.Name(), "error", err)
-    // continue — next tick will retry
+// internal/worker/scheduler.go, executeJob: job.Fn is the connector's Sync(ctx)
+err := job.Fn(ctx)
+// ... updates LastRun, Duration, RunCount and ErrCount
+if err != nil {
+    s.logger.Warn("job failed", "name", job.Name, "duration", job.Duration, "error", err)
+}
+
+// internal/worker/scheduler.go, runJob: the ticker fires again at the next interval
+if err := s.executeJob(execCtx, job); err != nil {
+    s.logger.Warn("scheduled job run failed", "name", job.Name, "error", err)
 }
 ```
 
