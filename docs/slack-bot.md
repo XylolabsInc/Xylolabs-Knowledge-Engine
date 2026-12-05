@@ -487,7 +487,7 @@ The text after the colon is the error returned by the Gemini client.
 1. **Be specific**: "How do I fix the auth bug?" yields better results than "help"
 2. **Use proper terminology**: use domain-specific terms that appear in KB content
 3. **Ask one question at a time**: multiple questions in one message may confuse the bot
-4. **Check sources**: the bot includes which KB documents it used; review them for accuracy
+4. **Follow source links**: the system prompt tells the bot to include the original URL (Google Drive or Notion) when the reference material has one, and not to reveal which documents it referenced. Open the link to review the answer for accuracy
 
 ### For KB Maintainers
 
