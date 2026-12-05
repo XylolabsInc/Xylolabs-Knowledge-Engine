@@ -476,7 +476,7 @@ The text after the colon is the error returned by the Gemini client.
 **Solution:**
 1. For PDFs: ensure text layer exists (not pure scanned image)
 2. Use compressed image formats (WEBP is smallest)
-3. Check network latency: `ping api.gemini.google.com`
+3. Check network latency: `ping generativelanguage.googleapis.com`
 
 ---
 
