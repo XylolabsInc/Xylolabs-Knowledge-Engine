@@ -628,6 +628,6 @@ Each connector maintains its own rate limiter:
 | Google Drive/Docs/Sheets | 10 req/sec | Token bucket |
 | Notion | 3 req/sec | Token bucket |
 
-On `429 Too Many Requests`, the connector reads the `Retry-After` header and waits that long before retrying.
+Only the Gemini client (`internal/gemini/client.go`) reads the `Retry-After` header, and its retry loop never applies the value: on a `429` or 5xx response it makes up to three attempts and waits 1 s, then 2 s, between them. The Slack, Google and Notion connectors have no `Retry-After` handling of their own; each waits on a local rate limiter before its calls.
 
 Attachment downloads are rate-limited separately from API calls at 5 concurrent downloads per source.
