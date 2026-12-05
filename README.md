@@ -439,9 +439,12 @@ The Knowledge Engine includes a built-in web console for monitoring and explorin
 - **Dashboard**: overview statistics (total document counts, total attachments and their recorded size, sync status for each source)
 - **Documents**: directory-style browser to navigate documents organized by source and channel with breadcrumb navigation
 - **Search**: full-text search with filters by source, channel, and author
-- **Sources**: sync status monitoring for Slack, Google Workspace, and Notion with manual sync triggers
+- **Sources** (a section of the Dashboard, not a separate tab): sync status monitoring for Slack, Google Workspace, and Notion with manual sync triggers
 - **Jobs**: view scheduled message jobs
-- **Index**: hierarchical tree view of all documents organized by source, channel, and thread
+- **Raw Data** (`#tab/index`): tree view of the newest 1,000 documents organized by source and channel, with Slack threads grouped
+- **KB**: browser for the markdown knowledge repo (`KB_REPO_DIR`), merged with a source and channel tree of the newest 1,000 stored documents
+- **Manual KB**: add, edit, and delete documents with the `manual` source, typed in or uploaded as a file
+- **Graph**: graph of the newest 1,000 documents by source, channel, and Slack thread, with a source filter and a toggle for document nodes
 
 ### Access
 
@@ -473,9 +476,11 @@ The console uses hash-based routing:
 | `/console#docs/slack/general` | Browse documents in #general channel |
 | `/console#docs/google/drive` | Browse Google Drive documents |
 | `/console#doc/{id}` | View specific document details |
-| `/console#tab/sources` | Sync status and manual triggers |
+| `/console#tab/kb` | Knowledge base browser |
+| `/console#tab/manual` | Manual document list |
+| `/console#tab/graph` | Document graph |
 | `/console#tab/jobs` | Scheduled jobs view |
-| `/console#tab/index` | Hierarchical document index |
+| `/console#tab/index` | Raw Data |
 
 ### Production Deployment with Nginx
 
