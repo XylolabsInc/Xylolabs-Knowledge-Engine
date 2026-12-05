@@ -441,7 +441,7 @@ internal/gemini Client
     ├── Cap total at 10,000 chars, split into 3,000-char Block Kit sections
     │
     ▼
-Post reply directly (skipped entirely if text is empty after stripping)
+Post reply directly (if the text is empty after stripping: no post when a reaction or generated file goes out instead, otherwise a fallback message in LANGUAGE)
     │
     ├── chat.postMessage API call
     ├── Track thread in positive cache
