@@ -321,9 +321,10 @@
 
   <!-- ===== SECTION: Web Console ===== -->
   <g filter="url(#shadow)">
-    <rect x="155" y="790" width="210" height="56" rx="10" fill="url(#consoleGrad)" opacity="0.95"/>
+    <rect x="155" y="790" width="210" height="70" rx="10" fill="url(#consoleGrad)" opacity="0.95"/>
     <text x="260" y="814" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Web Console</text>
-    <text x="260" y="832" text-anchor="middle" fill="#e0e7ff" font-size="9">Dashboard | Documents | Search | Sources | Jobs</text>
+    <text x="260" y="832" text-anchor="middle" fill="#e0e7ff" font-size="9">Dashboard | Documents | Search | Jobs</text>
+    <text x="260" y="846" text-anchor="middle" fill="#e0e7ff" font-size="9">Raw Data | KB | Manual KB | Graph</text>
   </g>
 
   <!-- Arrow: API -> Console -->
