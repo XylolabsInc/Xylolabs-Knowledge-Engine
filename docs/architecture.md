@@ -574,6 +574,7 @@ Slack, Google and Discord sync incrementally from a stored cursor. Notion keeps 
 | Source | Cursor type | How used |
 |--------|------------|----------|
 | Slack | Unix timestamp string (e.g., `"1733058720.000000"`) | Passed as `oldest` parameter to `conversations.history` |
+| Discord | Message ID (a snowflake string) | Passed as the `afterID` argument of `ChannelMessages` for each text channel; each pass stores the newest message ID it saw |
 | Google | Drive Changes page token | Passed to `changes.list` to get only new changes |
 | Notion | None | Each pass walks the pages under every `NOTION_ROOT_PAGES` entry; with no root pages set, it lists all accessible pages through the Search API, with no time filter |
 
