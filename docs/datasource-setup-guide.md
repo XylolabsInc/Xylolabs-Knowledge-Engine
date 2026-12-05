@@ -1030,7 +1030,8 @@ DISCORD_BOT_TOKEN=your-bot-token-here
 DISCORD_GUILD_ID=your-guild-id-here
 
 # Optional
-DISCORD_SYNC_INTERVAL=5m       # How often to poll for new messages (default: 5m)
+# How often to poll for new messages (default: 5m)
+DISCORD_SYNC_INTERVAL=5m
 ```
 
 | Variable | Required | Description | Example Value |

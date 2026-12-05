@@ -513,10 +513,13 @@ Setting `LLM_ENDPOINT` (see [README.md](../README.md#gemini-ai)) routes the bot 
 
 ### Disable the Bot
 
-To disable bot functionality while keeping KB ingestion:
+To disable bot functionality while keeping KB ingestion, leave both API keys empty:
 
 ```env
-GEMINI_API_KEY=  # leave empty
+# A non-empty GEMINI_API_KEY enables the LLM client.
+GEMINI_API_KEY=
+# Leave LLM_API_KEY empty too.
+LLM_API_KEY=
 ```
 
 The bot will not respond to messages, but full KB search is still available via the API.
