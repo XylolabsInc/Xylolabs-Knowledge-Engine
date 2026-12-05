@@ -118,7 +118,7 @@ Handles:
 Runs a ticker per enabled connector. At each interval:
 1. Calls `connector.Sync()`
 2. Logs success or error and keeps an error count per job
-3. Updates `SyncState` on success
+3. Does not write `SyncState`: each connector's `Sync()` writes its own
 
 Worker goroutines respect the `done` channel for graceful shutdown.
 
