@@ -278,15 +278,15 @@ mkdir -p data
 ./bin/xylolabs-kb
 ```
 
-Expected startup log output:
+Expected startup log output (abridged; the service writes one JSON object per line to standard output):
 
 ```
-2025-12-01T09:00:00Z INFO storage opened db=./data/xylolabs-kb.db
-2025-12-01T09:00:00Z INFO slack connector started
-2025-12-01T09:00:00Z INFO api server listening addr=0.0.0.0:8080
-2025-12-01T09:00:00Z INFO worker started sources=[slack]
-2025-12-01T09:00:01Z INFO sync started source=slack
-2025-12-01T09:00:15Z INFO sync complete source=slack documents_indexed=1247 duration_ms=14203
+{"time":"2025-12-01T09:00:00.101423Z","level":"INFO","msg":"starting xylolabs-kb","db_path":"./data/xylolabs-kb.db","api_port":8080,"log_level":"info"}
+{"time":"2025-12-01T09:00:00.118902Z","level":"INFO","msg":"slack connector enabled"}
+{"time":"2025-12-01T09:00:00.119377Z","level":"INFO","msg":"scheduler started","component":"scheduler","jobs":1}
+{"time":"2025-12-01T09:00:00.119841Z","level":"INFO","msg":"api server starting","component":"api-server","addr":"0.0.0.0:8080"}
+{"time":"2025-12-01T09:00:00.120216Z","level":"INFO","msg":"starting slack sync","component":"slack-connector"}
+{"time":"2025-12-01T09:00:15.320587Z","level":"INFO","msg":"slack sync complete","component":"slack-connector","messages":1247,"channels":12}
 ```
 
 If you use Google OAuth2 credentials, the token file at `GOOGLE_TOKEN_FILE` must already exist. The service has no consent flow and does not create it. When the file is missing or cannot be parsed, the log has a `failed to initialize google connector` error and the service runs without Google.
