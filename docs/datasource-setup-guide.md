@@ -383,12 +383,12 @@ Google APIs must be explicitly enabled before your credentials can call them.
 
 | API | Why it is needed |
 |-----|-----------------|
-| **Google Drive API** | List files and folders in Drive; download raw file content; query for recently modified files |
+| **Google Drive API** | List files and folders in Drive; download raw file content; export Google Docs, Sheets and Slides as text; query for recently modified files |
 | **Google Calendar API** | The calendar sync (every Google sync reads Calendar after Drive) and the bot's calendar tools |
 | **Google Tasks API** | (Optional) Only for the bot's task tools |
-| **Google Docs API** | Export Google Docs to plain text for full-text indexing |
-| **Google Sheets API** | Export Google Sheets content to text/CSV for indexing |
-| **Google Slides API** | (Optional) Export Google Slides to text if you want presentation content indexed |
+| **Google Docs API** | (Optional) Only for the bot's `read_google_doc` and `append_to_google_doc` tools. Indexing exports Docs text through the Drive API |
+| **Google Sheets API** | (Optional) Only for the bot's Sheets tools (read, write, append, clear, metadata, add tab, initial data on creation). Indexing exports Sheets as CSV through the Drive API |
+| **Google Slides API** | (Optional) Only for the bot's Slides tools (read, create, add slide, delete slide). Indexing exports Slides text through the Drive API |
 | **Gmail API** | (Optional) Used only by the bot's `send_email` tool to send mail. xylolabs-kb does not read or index Gmail |
 
 3. After enabling each API, use the browser's back button to return to the API Library and search for the next one.
@@ -703,9 +703,9 @@ For service accounts: the JSON key file has been deleted from Google Cloud Conso
 
 The file ID stored in the bot's database no longer exists in Drive (it was deleted or moved to Trash). The bot will skip the file on next sync.
 
-**"insufficientPermissions" when accessing Docs content**
+**"insufficientPermissions" when reading Docs, Sheets or Slides content**
 
-The service account scopes must include `documents` (the default `GOOGLE_SCOPES` includes it), or the OAuth2 consent screen must include it (step 2.4 Part 1). For OAuth2 you will also need to create the token file again with the new scope included.
+Indexing exports Docs, Sheets and Slides files as text through the Drive API, so it needs the Drive scope (`drive` by default). The bot's tools for these files call the Docs, Sheets and Slides APIs and need the `documents`, `spreadsheets` and `presentations` scopes. Make sure the scope for the failing call is in `GOOGLE_SCOPES` (a service account requests exactly that list) or, for OAuth2, on the consent screen (step 2.4 Part 1). For OAuth2 you will also need to create the token file again with the new scope included.
 
 **OAuth2 consent screen shows `This app isn't verified`**
 

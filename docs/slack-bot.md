@@ -203,11 +203,10 @@ because the user cannot tell whether the bot failed or is still working.
 
 #### Setup Requirements
 
-For Google Drive write operations, the Service Account needs write scopes:
+For Google Drive write operations, the Service Account needs a write scope:
 - `https://www.googleapis.com/auth/drive` (read-write)
-- `https://www.googleapis.com/auth/documents` (read-write)
 
-The connector requests these scopes by default (`GOOGLE_SCOPES`) and calls Drive and Docs as the service account itself, with no subject. Domain-wide delegation applies only to the Calendar, Tasks and Gmail clients (`GOOGLE_IMPERSONATE_EMAIL`).
+Every Google tool listed under Available Tools goes through the Drive API. Only `read_google_doc` and `append_to_google_doc` call the Docs API, which uses `https://www.googleapis.com/auth/documents` (read-write). The connector requests both scopes by default (`GOOGLE_SCOPES`) and calls both APIs as the service account itself, with no subject. Domain-wide delegation applies only to the Calendar, Tasks and Gmail clients (`GOOGLE_IMPERSONATE_EMAIL`).
 
 For Notion write operations, the integration needs **Insert content** and **Update content** capabilities.
 
