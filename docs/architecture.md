@@ -326,7 +326,7 @@ Storage.UpsertDocument(doc)
 internal/worker Scheduler (ticker fires)
     │
     ▼
-connector.Sync()
+connector.Sync(ctx)
     │
     ├── Storage.GetSyncState(source) → cursor (Notion never calls it)
     │
