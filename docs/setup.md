@@ -23,9 +23,6 @@ cd xylolabs-kb
 
 # Build the binary
 go build -o bin/xylolabs-kb ./cmd/xylolabs-kb/
-
-# Verify
-./bin/xylolabs-kb --version
 ```
 
 ---
