@@ -44,7 +44,7 @@ An always-on service that ingests Slack messages, Discord messages, Google Works
 1. Each connector runs on its own goroutine: Slack via Socket Mode and Discord via its gateway (push), Google and Notion via periodic polling
 2. Connectors emit `Document` values (with optional `Attachment` slices) to the KB engine
 3. The engine calls `Storage.UpsertDocument` which writes to SQLite (temporary raw storage)
-4. A separate KB generation process (`kb-gen`) curates raw documents into structured markdown and pushes to a Git knowledge repo
+4. A separate KB generation process (`kb-gen`) curates raw documents into structured markdown files in the knowledge repo directory; `scripts/generate-kb.sh` then commits and pushes the changes to the Git remote
 5. The Slack bot reads the markdown knowledge repo hierarchically, loading indexes first, then only relevant detail files matching the query
 6. The REST API layer reads directly from `Storage` for raw document search
 
@@ -795,7 +795,7 @@ export SERVER_HOST=kb.example.com
 ./scripts/deploy.sh --with-cron  # Also install crontab
 ```
 
-**`scripts/generate-kb.sh`**: Fetches new documents from the Go worker API, invokes `kb-gen` (Gemini) to transform them into structured markdown, and commits to the knowledge repo. Falls back to Claude Code CLI if Gemini quota is exhausted.
+**`scripts/generate-kb.sh`**: Fetches new documents from the Go worker API, invokes `kb-gen` (Gemini) to transform them into structured markdown, and commits and pushes to the knowledge repo. Falls back to Claude Code CLI for a source when `kb-gen` fails on it.
 - Runs as a cron job every 6 hours
 - Configurable via: `KB_BACKEND`, `KB_GEN_MODEL`, `KB_GEN_THINKING`, `KB_GEN_API_KEY`, `MAX_DOCS_PER_SOURCE`
 

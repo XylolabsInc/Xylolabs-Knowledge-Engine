@@ -284,7 +284,7 @@ Configurable via CLI flags or environment variables (`KB_GEN_MODEL`, `KB_GEN_THI
 | Script | Purpose |
 |--------|---------|
 | `deploy.sh` | Build ARM64 binaries, upload to the AWS server, restart systemd service, verify health |
-| `generate-kb.sh` | Incremental KB generation: fetch new documents from API, process with Gemini (kb-gen), fall back to Claude CLI on quota errors, commit + push to KB repo |
+| `generate-kb.sh` | Incremental KB generation: fetch new documents from API, process with Gemini (kb-gen), fall back to Claude CLI when kb-gen fails, commit + push to KB repo |
 | `regenerate-kb.sh` | Full rebuild: reset sync state to epoch, run generate-kb.sh iteratively (up to 10 passes) |
 
 The `generate-kb.sh` script is scheduled as a cron job (every 6 hours) and `regenerate-kb.sh` runs weekly (Sunday 3 AM).
