@@ -1,6 +1,6 @@
 # Slack Bot Guide: xylolabs-kb
 
-The Slack bot answers questions about knowledge base content directly in Slack. When `GEMINI_API_KEY` is configured, the bot listens for @mentions and direct messages, searches the KB for relevant context, and uses Gemini to generate grounded responses.
+The Slack bot answers questions about knowledge base content directly in Slack. With Slack enabled, `GEMINI_API_KEY` or `LLM_API_KEY` set, and a successful bot user lookup, the bot listens for @mentions and direct messages, can load context from the KB repo, and uses the configured LLM to generate responses.
 
 ---
 
@@ -412,7 +412,7 @@ The text after the colon is the error returned by the Gemini client.
 - Network timeout
 
 **Solution:**
-1. Verify `GEMINI_API_KEY` is set and valid
+1. Check the API key for the configured LLM endpoint
 2. Check Google AI Studio for quota status
 3. Check bot logs: `docker compose logs xylolabs-kb | grep bot`
 
@@ -420,13 +420,13 @@ The text after the colon is the error returned by the Gemini client.
 
 **Causes:**
 - Bot hasn't joined the channel (auto-join requires `channels:join` scope)
-- `GEMINI_API_KEY` not set
+- Both `GEMINI_API_KEY` and `LLM_API_KEY` are empty
 - Event Subscriptions not configured (must have `message.channels`, `message.im`, `channel_created`)
 
 **Solution:**
 1. Verify `channels:join` scope is added (the bot auto-joins all public channels)
 2. Verify all required event subscriptions are enabled
-3. Ensure `GEMINI_API_KEY` is set in `.env`
+3. Set `GEMINI_API_KEY` or `LLM_API_KEY` in `.env`
 4. Reinstall the app after adding scopes
 
 ### Bot doesn't respond to DMs
