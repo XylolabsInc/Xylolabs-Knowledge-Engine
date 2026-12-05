@@ -22,7 +22,6 @@ Add these scopes to your Slack app's **OAuth & Permissions > Bot Token Scopes**:
 
 | Scope | Purpose |
 |-------|---------|
-| `app_mentions:read` | Detect @mentions in channels |
 | `channels:join` | Auto-join public channels |
 | `chat:write` | Post replies to channels and threads |
 | `im:history` | Read user DM history |
@@ -30,6 +29,7 @@ Add these scopes to your Slack app's **OAuth & Permissions > Bot Token Scopes**:
 | `im:write` | Send DM replies and open DMs (plugin connect prompts, private files) |
 | `files:read` | Read file content and metadata |
 | `files:write` | Upload files the bot produces (screenshots, attachments, plugin previews) |
+| `reactions:write` | Add emoji reactions to messages |
 
 #### Event Subscriptions
 
@@ -37,11 +37,11 @@ In **Event Subscriptions**, subscribe to:
 
 | Event | Purpose |
 |-------|---------|
-| `app_mention` | Triggered when bot is @mentioned |
 | `message.im` | Triggered for DMs to the bot |
 | `message.channels` | (already required) Triggered for channel messages |
 | `message.groups` | (already required) Triggered for private channel messages |
 | `channel_created` | Auto-join newly created public channels |
+| `channel_rename` | Update the stored channel name when a channel is renamed |
 
 #### Interactivity & Shortcuts
 
@@ -421,9 +421,8 @@ The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel:
 
 **Causes:**
 - Bot hasn't joined the channel (auto-join requires `channels:join` scope)
-- `app_mentions:read` scope missing
 - `GEMINI_API_KEY` not set
-- Event Subscriptions not configured (must have `app_mention`, `message.channels`, `message.im`, `channel_created`)
+- Event Subscriptions not configured (must have `message.channels`, `message.im`, `channel_created`)
 
 **Solution:**
 1. Verify `channels:join` scope is added (the bot auto-joins all public channels)

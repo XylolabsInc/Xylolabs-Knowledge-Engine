@@ -116,18 +116,22 @@ Scopes define what data and actions the bot is authorized to perform. If the bot
 |-------|-------------|--------------------------|
 | `channels:history` | Allows reading messages, files, and events in public channels | Required to fetch the message history that is indexed into the knowledge base |
 | `channels:read` | Allows listing public channels and reading their metadata (name, topic, member count) | Required to enumerate which channels exist |
+| `channels:join` | Allows the bot to join public channels | Required for auto-join: each sync joins the public channels the bot is not in, and the `channel_created` event joins a new channel right away |
 | `groups:history` | Allows reading messages in private channels (groups) the bot has been invited to | Required to index private channel content; without this the bot can only read public channels |
 | `groups:read` | Allows listing private channels the bot belongs to | Required to enumerate private channels for sync; pairs with `groups:history` |
 | `im:history` | Allows reading direct messages sent to the bot | Required if you want the bot to index direct messages it receives |
 | `im:read` | Allows listing direct message conversations involving the bot | Required to enumerate DM conversations; pairs with `im:history` |
 | `mpim:history` | Allows reading group direct messages (multi-party DMs) the bot is part of | Required if you want to index multi-person DM threads |
-| `mpim:read` | Allows listing group direct message conversations | Required to enumerate group DMs; pairs with `mpim:history` |
+| `mpim:read` | Allows listing group direct message conversations | Required to look up a group DM's name when one of its messages is indexed; the sync does not list group DMs; pairs with `mpim:history` |
 | `users:read` | Allows looking up a user's display name, real name, and profile information by user ID | Required to resolve author attribution: Slack messages contain only user IDs, not names |
 | `users:read.email` | Allows reading users' email addresses from their profiles | Required to populate the `author_email` field in the knowledge base |
 | `files:read` | Allows reading file metadata and downloading file content that has been shared in channels | Required to download and index file attachments (PDFs, images, documents) shared in Slack |
-| `team:read` | Allows reading basic information about the workspace (team name, domain, enterprise ID) | Required to populate the `workspace` field in documents and support multi-workspace setups |
+| `files:write` | Allows uploading files | Required for the bot to upload the files it produces, such as screenshots and attachments |
+| `im:write` | Allows opening direct message conversations with users | Required for the bot to open DMs, for example plugin connect prompts and private files |
+| `chat:write` | Allows posting and updating messages as the bot | Required for the bot's replies and prompts and for the messages it sends |
+| `reactions:write` | Allows adding emoji reactions to messages | Required for the bot's emoji reactions |
 
-> **Minimum scope set:** If you only want to index public channels and do not need DMs, private channels, files, or email addresses, the minimum set is: `channels:history`, `channels:read`, `users:read`. Add the others as needed.
+> **Minimum scope set:** If you only want to index public channels and do not need DMs, private channel messages, files, or email addresses, the minimum set is: `channels:history`, `channels:read`, `channels:join`, `groups:read`, `users:read`. Every sync also lists private channels and stops if that listing fails, so it needs `groups:read` even when the bot is in no private channel. Add the others as needed.
 
 4. After adding all scopes, the **Bot Token Scopes** list should show all entries above. Scroll back to the top of the OAuth & Permissions page, where a yellow banner says the app needs to be reinstalled. **Do not reinstall yet**: complete the Event Subscriptions setup first.
 
@@ -149,8 +153,8 @@ Event Subscriptions tell Slack which real-time events to deliver to your app. In
 | `message.groups` | A new message is posted in a private channel the bot has been invited to | Same as above, for private channels |
 | `message.im` | A new direct message is sent to the bot | Enables real-time ingestion of DMs if DM indexing is desired |
 | `message.mpim` | A new message is posted in a group DM the bot is part of | Enables real-time ingestion of group DMs |
-| `file_shared` | A file is shared in any channel the bot can see | Triggers immediate download and indexing of file attachments |
-| `file_created` | A file is created (uploaded) in the workspace | Fires when a file is first uploaded, before it may be shared in a channel |
+| `channel_created` | A new channel is created | Lets the connector join the new channel right away instead of waiting for the next sync |
+| `channel_rename` | A channel is renamed | Updates the channel name stored on that channel's documents |
 
 > **Events and polling:** The Socket Mode event subscription ingests new content as it is posted. The periodic sync (`SLACK_SYNC_INTERVAL`) catches anything that may have been missed (e.g., during a brief disconnection) and backfills historical messages from before the bot was running.
 
