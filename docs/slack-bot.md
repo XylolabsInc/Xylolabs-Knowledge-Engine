@@ -64,7 +64,7 @@ SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
 ```
 
-The `KB_REPO_DIR` must point to a local clone of the markdown knowledge repository. The bot runs a rate-limited `git pull` before each query.
+`KB_REPO_DIR` is optional. When it is set, it must point to a local clone of the markdown knowledge repository, and the bot runs a rate-limited `git pull` before each query. Without it, the bot loads no repo context and saves no LEARN blocks.
 
 Plugins (for example DaouOffice) are configured separately; see [Connected Systems (Plugins)](#connected-systems-plugins).
 
