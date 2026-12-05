@@ -141,8 +141,8 @@
     <rect x="1030" y="138" width="140" height="68" rx="10" fill="url(#toolsGrad)" opacity="0.95"/>
     <text x="1100" y="162" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Tool Executor</text>
     <text x="1100" y="178" text-anchor="middle" fill="#e9d5ff" font-size="9">internal/tools</text>
-    <text x="1100" y="192" text-anchor="middle" fill="#d8b4fe" font-size="9">29 tools: Drive, Docs,</text>
-    <text x="1100" y="202" text-anchor="middle" fill="#d8b4fe" font-size="9">Sheets, Slides, Notion</text>
+    <text x="1100" y="192" text-anchor="middle" fill="#d8b4fe" font-size="9">49 tools: Google, Notion,</text>
+    <text x="1100" y="202" text-anchor="middle" fill="#d8b4fe" font-size="9">jobs, KB search, and more</text>
   </g>
 
   <!-- Arrow: Gemini -> Tools -->
