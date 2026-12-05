@@ -86,9 +86,9 @@ Implements `kb.Connector` for Google Workspace. Polling-only (no push channel).
 
 `Sync()` performs:
 1. Lists files in configured Drive folders (or all accessible files) using the Drive Changes API with a page token stored as the `SyncState` cursor
-2. For Google Docs: fetches content via the Docs API, converts to plain text
-3. For Google Sheets: fetches sheet values via the Sheets API
-4. For Google Slides: fetches slide content via the Presentations API
+2. For Google Docs: exports the file as plain text through the Drive API (`Files.Export`)
+3. For Google Sheets: exports the file as CSV through the Drive API (`Files.Export`)
+4. For Google Slides: exports the file as plain text through the Drive API (`Files.Export`)
 5. For other file types (PDFs, images, Office docs): downloads and extracts content via the Extractor
 6. Syncs Google Calendar events (past 90 days to next 90 days) across all accessible calendars, including attendees, location, and description
 
