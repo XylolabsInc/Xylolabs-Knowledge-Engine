@@ -113,6 +113,10 @@ In **APIs & Services > Library**, enable:
 - **Google Sheets API**
 - **Google Slides API**
 - **Google Calendar API**
+- **Google Tasks API**
+- **Gmail API**
+
+Each Google sync reads Drive and then Calendar. The other APIs serve the bot's tools.
 
 ### 3c. Option A: OAuth2 (individual user access)
 
@@ -125,12 +129,14 @@ Best for indexing a personal or small team workspace.
 5. Set `GOOGLE_CREDENTIALS_FILE` to the path of that JSON file
 6. Create the OAuth token outside the service, for the Google account whose Drive you want to index. Use the OAuth client from `GOOGLE_CREDENTIALS_FILE`, because the service refreshes the token with that client's ID and secret. Save the token at the path in `GOOGLE_TOKEN_FILE` as JSON that decodes into the Go `oauth2.Token` type. The service has no consent flow: it reads that file when it starts and never writes it. If the file is missing or cannot be parsed, the Google connector does not start.
 
-**Required OAuth scopes:**
-- `https://www.googleapis.com/auth/drive.readonly`
-- `https://www.googleapis.com/auth/documents.readonly`
-- `https://www.googleapis.com/auth/spreadsheets.readonly`
-- `https://www.googleapis.com/auth/presentations.readonly`
-- `https://www.googleapis.com/auth/calendar.readonly`
+**Default OAuth scopes** (set `GOOGLE_SCOPES` to a comma-separated list to replace them):
+- `https://www.googleapis.com/auth/drive`
+- `https://www.googleapis.com/auth/documents`
+- `https://www.googleapis.com/auth/spreadsheets`
+- `https://www.googleapis.com/auth/presentations`
+- `https://www.googleapis.com/auth/calendar`
+- `https://www.googleapis.com/auth/tasks`
+- `https://www.googleapis.com/auth/gmail.send`
 
 ### 3c. Option B: Service Account (domain-wide delegation)
 
@@ -142,11 +148,13 @@ Best for indexing an entire Google Workspace organization.
 4. In **Google Workspace Admin Console**, go to **Security > API Controls > Domain-wide delegation**
 5. Click **Add new**, enter the service account's **Client ID**, and add these scopes:
    ```
-   https://www.googleapis.com/auth/drive.readonly,
-   https://www.googleapis.com/auth/documents.readonly,
-   https://www.googleapis.com/auth/spreadsheets.readonly,
-   https://www.googleapis.com/auth/presentations.readonly,
-   https://www.googleapis.com/auth/calendar.readonly
+   https://www.googleapis.com/auth/drive,
+   https://www.googleapis.com/auth/documents,
+   https://www.googleapis.com/auth/spreadsheets,
+   https://www.googleapis.com/auth/presentations,
+   https://www.googleapis.com/auth/calendar,
+   https://www.googleapis.com/auth/tasks,
+   https://www.googleapis.com/auth/gmail.send
    ```
 6. Set `GOOGLE_CREDENTIALS_FILE` to the path of the service account JSON key file
 7. Leave `GOOGLE_TOKEN_FILE` unset (service accounts do not use token files)

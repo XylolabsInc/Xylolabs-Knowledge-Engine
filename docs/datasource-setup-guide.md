@@ -384,6 +384,8 @@ Google APIs must be explicitly enabled before your credentials can call them.
 | API | Why it is needed |
 |-----|-----------------|
 | **Google Drive API** | List files and folders in Drive; download raw file content; query for recently modified files |
+| **Google Calendar API** | The calendar sync (every Google sync reads Calendar after Drive) and the bot's calendar tools |
+| **Google Tasks API** | (Optional) Only for the bot's task tools |
 | **Google Docs API** | Export Google Docs to plain text for full-text indexing |
 | **Google Sheets API** | Export Google Sheets content to text/CSV for indexing |
 | **Google Slides API** | (Optional) Export Google Slides to text if you want presentation content indexed |
@@ -391,7 +393,7 @@ Google APIs must be explicitly enabled before your credentials can call them.
 
 3. After enabling each API, use the browser's back button to return to the API Library and search for the next one.
 
-4. To verify all APIs are enabled: go to **APIs & Services > Enabled APIs & services**. All five should appear in the list.
+4. To verify all APIs are enabled: go to **APIs & Services > Enabled APIs & services**. Every API you enabled should appear in the list.
 
 ---
 
@@ -477,21 +479,21 @@ This step requires Google Workspace super-admin access. This is the step that al
    - **OAuth Scopes (comma-delimited)**: Enter all of the following scopes on one line, separated by commas with no spaces:
 
 ```
-https://www.googleapis.com/auth/drive.readonly,https://www.googleapis.com/auth/documents.readonly,https://www.googleapis.com/auth/spreadsheets.readonly
+https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/spreadsheets
 ```
 
 If you also want Gmail and Slides:
 ```
-https://www.googleapis.com/auth/drive.readonly,https://www.googleapis.com/auth/documents.readonly,https://www.googleapis.com/auth/spreadsheets.readonly,https://www.googleapis.com/auth/gmail.readonly,https://www.googleapis.com/auth/presentations.readonly
+https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/spreadsheets,https://www.googleapis.com/auth/gmail.readonly,https://www.googleapis.com/auth/presentations
 ```
 
 | Scope | What it allows |
 |-------|---------------|
-| `drive.readonly` | List all files in Drive, read file metadata, download file content. This is the primary scope for Drive indexing. |
-| `documents.readonly` | Export and read the textual content of Google Docs. |
-| `spreadsheets.readonly` | Read the cell values and structure of Google Sheets. |
+| `drive` | List all files in Drive, read file metadata, download file content, and create, change, share and delete files. This is the primary scope for Drive indexing. |
+| `documents` | Read and edit the content of Google Docs. |
+| `spreadsheets` | Read and write the cell values and structure of Google Sheets. |
 | `gmail.readonly` | Read email messages, threads, labels, and attachments. Only include this if you intend to index email. |
-| `presentations.readonly` | Read the slide content of Google Slides presentations. |
+| `presentations` | Read and edit the slide content of Google Slides presentations. |
 
 7. Click **Authorize**.
 
@@ -529,9 +531,12 @@ Before creating OAuth credentials, you must configure the OAuth consent screen t
 5. Click **Save and Continue**.
 
 6. On the "Scopes" page, click **Add or Remove Scopes**. In the filter box, search for and add each of the following:
-   - `https://www.googleapis.com/auth/drive.readonly`
-   - `https://www.googleapis.com/auth/documents.readonly`
-   - `https://www.googleapis.com/auth/spreadsheets.readonly`
+   - `https://www.googleapis.com/auth/drive`
+   - `https://www.googleapis.com/auth/documents`
+   - `https://www.googleapis.com/auth/spreadsheets`
+   - `https://www.googleapis.com/auth/presentations`
+   - `https://www.googleapis.com/auth/calendar`
+   - `https://www.googleapis.com/auth/tasks`
 
    (Add `gmail.readonly` if needed.)
 
@@ -627,6 +632,11 @@ GOOGLE_SYNC_INTERVAL=5m
 #   https://drive.google.com/drive/folders/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms
 #   Folder ID: 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms
 GOOGLE_DRIVE_FOLDERS=
+
+# Comma-separated OAuth scopes. Leave unset to use the defaults:
+# drive, documents, spreadsheets, presentations, calendar, tasks, gmail.send
+# (each under https://www.googleapis.com/auth/)
+# GOOGLE_SCOPES=
 ```
 
 ---
@@ -697,7 +707,7 @@ The file ID stored in the bot's database no longer exists in Drive (it was delet
 
 **"insufficientPermissions" when accessing Docs content**
 
-The `documents.readonly` scope is not in the domain-wide delegation scope list, or the OAuth2 credentials do not include it. Return to step 2.3 Part 4 or step 2.4 Part 1 and add the scope. For OAuth2 you will also need to create the token file again with the new scope included.
+The `documents` scope is not in the domain-wide delegation scope list, or the OAuth2 credentials do not include it. Return to step 2.3 Part 4 or step 2.4 Part 1 and add the scope. For OAuth2 you will also need to create the token file again with the new scope included.
 
 **OAuth2 consent screen shows `This app isn't verified`**
 
@@ -1160,6 +1170,7 @@ Discord's API enforces per-route rate limits. xylolabs-kb throttles its own sync
 | `GOOGLE_TOKEN_FILE` | Yes (OAuth2 credentials only) | Path to the OAuth2 token file | `./token.json` | n/a (create it outside xylolabs-kb, which only reads it) |
 | `GOOGLE_SYNC_INTERVAL` | No | Polling interval for Drive changes | `5m` | n/a |
 | `GOOGLE_DRIVE_FOLDERS` | No | Folder IDs to index (empty = all) | `1BxiMV...` | Drive folder URL: last segment |
+| `GOOGLE_SCOPES` | No | Comma-separated OAuth scopes the connector requests (replaces the defaults) | `https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/calendar` | n/a (default: drive, documents, spreadsheets, presentations, calendar, tasks, gmail.send) |
 | `NOTION_ENABLED` | No | Enable Notion connector | `false` | n/a |
 | `NOTION_API_KEY` | Yes (if Notion enabled) | Internal Integration Token | `ntn_...` | notion.so/my-integrations → [integration] → Internal Integration Token |
 | `NOTION_SYNC_INTERVAL` | No | Polling interval for page changes | `5m` | n/a |
@@ -1194,7 +1205,7 @@ The `.env` file is for local development. For production:
 ### Principle of least privilege
 
 - **Slack**: Only add the scopes you use. If you do not need to index DMs, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
-- **Google**: Request only `drive.readonly`, `documents.readonly`, and `spreadsheets.readonly`. Add `gmail.readonly` only if email indexing is required. Use folder-level sharing (`GOOGLE_DRIVE_FOLDERS`) rather than organization-wide access when possible.
+- **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. Add `gmail.readonly` only if email indexing is required. Use folder-level sharing (`GOOGLE_DRIVE_FOLDERS`) rather than organization-wide access when possible.
 - **Notion**: Enable only "Read content". Add "Read user information" only if you need author attribution.
 - **Discord**: Only grant the bot permissions it needs. For read-only indexing, omit **Send Messages**, **Add Reactions**, and **Attach Files** if those features are not used. Disable **SERVER MEMBERS INTENT** if user name resolution is not required.
 
