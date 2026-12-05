@@ -21,7 +21,7 @@ An always-on service that ingests Slack messages, Discord messages, Google Works
 - **Incremental sync**: cursor-based sync state tracking per source; Slack, Discord, and Google Drive fetch only new or updated content after the first pass
 - **Real-time Slack events**: Socket Mode listener for immediate ingestion of new messages without polling
 - **Real-time Discord events**: Discord gateway listener for immediate ingestion of new messages
-- **Auto-join channels**: the bot joins all public channels and newly created channels
+- **Slack auto-join**: the Slack connector joins every public channel that is not archived during each sync, and each newly created public channel when Slack sends `channel_created`; the Discord connector does not join channels
 - **Gemini-backed bot**: answers are grounded in the markdown knowledge repo, with function calling support for Google Drive and Notion write operations. Responds in the user's language (English by default)
 - **Google Calendar sync**: indexes calendar events (past 90 days to next 90 days) with attendees, location, and description
 - **File content extraction**: extracts text from PDFs, images (via Gemini vision), Office documents (DOCX/XLSX/PPTX), and web links during ingestion
@@ -609,7 +609,7 @@ When files are shared in Slack channels or uploaded to Google Drive, the system 
 5. Install the app to your workspace and copy the Bot User OAuth Token (`xoxb-...`)
 6. Set `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` in your `.env`
 
-The bot joins all public channels during each sync cycle and new channels in real-time via the `channel_created` event.
+The Slack connector joins every public channel that is not archived during each sync cycle, and each new public channel in real time through the `channel_created` event.
 
 ### Discord
 
