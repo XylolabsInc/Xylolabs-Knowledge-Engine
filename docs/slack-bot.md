@@ -368,13 +368,13 @@ When users attach files to messages they send to the bot, the system extracts co
 
 | Format | Extraction Method | Size Limit |
 |--------|-------------------|-----------|
-| **PDF** | Pure-Go PDF parser (text layers) | 50 MB |
-| **PNG/JPG/GIF/WEBP** | Gemini vision API | 20 MB |
+| **PDF** | Pure-Go PDF parser (text layers) | 10 MB |
+| **PNG/JPG/GIF/WEBP** | Gemini vision API | 10 MB |
 | **DOCX** | ZIP + XML parsing | 10 MB |
 | **XLSX** | ZIP + XML parsing, extracts cell values | 10 MB |
 | **PPTX** | ZIP + XML parsing, extracts slide text | 10 MB |
 | **Text files** (.txt, .csv, .json) | Direct read | 10 MB |
-| **Web URLs** (in message text) | Article extraction (readability algorithm) | N/A |
+| **Web URLs** (in message text) | Article extraction (readability algorithm) | 10 MB |
 
 ---
 
@@ -457,12 +457,12 @@ The Gemini client has a default 120-second timeout. The bot uses `ThinkingLevel:
 
 **Causes:**
 - Image format not supported (only PNG, JPG, GIF, WEBP)
-- Image is corrupted or too large (>20 MB)
+- Image is corrupted or too large (>10 MB)
 - Gemini API doesn't have vision capability enabled
 
 **Solution:**
 1. Convert image to PNG or JPG
-2. Compress if over 20 MB
+2. Compress if over 10 MB
 3. Verify `GEMINI_API_KEY` has vision access (free tier usually does)
 
 ### Attachment extraction slow
