@@ -723,7 +723,7 @@ xylolabs-kb uses **SQLite** with the **FTS5** extension for full-text search.
 | `local_path` | TEXT | Path on local filesystem |
 | `downloaded_at` | DATETIME | Download timestamp |
 
-**`documents_fts` virtual table**: FTS5 index over `title` and `content` with BM25 ranking.
+**`fts_documents` virtual table**: FTS5 index over `title`, `content`, `author` and `channel` with BM25 ranking.
 
 **`sync_state` table**: per-source sync cursors
 

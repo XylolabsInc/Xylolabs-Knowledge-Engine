@@ -57,7 +57,7 @@ Implements `kb.Storage` using SQLite + FTS5.
 Responsibilities:
 - Schema creation and migration on startup
 - `UpsertDocument`: inserts or replaces a document and updates the FTS5 virtual table atomically
-- `Search`: queries the `documents_fts` FTS5 table, joins with `documents` for full fields, returns BM25-ranked results with snippets
+- `Search`: queries the `fts_documents` FTS5 table, joins with `documents` for full fields, returns results ranked by column-weighted BM25 plus a recency bonus for documents under 90 days old, with snippets
 - `GetSyncState` / `SetSyncState`: cursor persistence for incremental sync
 - `UpsertAttachment` / `GetAttachments`: attachment record management
 - `GetStats`: aggregate counts via SQL aggregation
@@ -308,7 +308,7 @@ internal/slack Connector.Start() goroutine
 internal/kb Storage.UpsertDocument(doc)
     │
     ├── INSERT OR REPLACE INTO documents ...
-    └── INSERT OR REPLACE INTO documents_fts ...
+    └── triggers keep fts_documents in sync
     │
     ▼
 (optional) Attachment URLs in message
@@ -350,10 +350,10 @@ internal/api handler
     ▼
 Storage.Search(query)
     │
-    ├── SELECT ... FROM documents_fts WHERE documents_fts MATCH ?
-    │     ORDER BY bm25(documents_fts) LIMIT ? OFFSET ?
+    ├── SELECT ... FROM fts_documents WHERE fts_documents MATCH ?
+    │     ORDER BY bm25(fts_documents, 5.0, 1.0, 2.0, 2.0) + recency bonus LIMIT ? OFFSET ?
     │
-    └── JOIN documents ON documents.id = documents_fts.rowid
+    └── JOIN documents ON documents.rowid = fts_documents.rowid
     │
     ▼
 []kb.SearchResult (with Score, Snippet)
@@ -483,7 +483,7 @@ Append to document
 Storage.UpsertDocument(doc)
     │
     ├── INSERT OR REPLACE INTO documents ...
-    └── INSERT OR REPLACE INTO documents_fts ...
+    └── triggers keep fts_documents in sync
         (FTS5 now indexes both original + extracted content)
 ```
 
@@ -516,9 +516,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_documents_source_id
     ON documents(source, source_id);
 
 -- FTS5 virtual table for full-text search
-CREATE VIRTUAL TABLE IF NOT EXISTS documents_fts USING fts5(
+CREATE VIRTUAL TABLE IF NOT EXISTS fts_documents USING fts5(
     title,
     content,
+    author,
+    channel,
     content='documents',
     content_rowid='rowid',
     tokenize='porter unicode61'
@@ -526,20 +528,20 @@ CREATE VIRTUAL TABLE IF NOT EXISTS documents_fts USING fts5(
 
 -- Triggers to keep FTS5 in sync
 CREATE TRIGGER IF NOT EXISTS documents_ai AFTER INSERT ON documents BEGIN
-    INSERT INTO documents_fts(rowid, title, content)
-        VALUES (new.rowid, new.title, new.content);
+    INSERT INTO fts_documents(rowid, title, content, author, channel)
+        VALUES (new.rowid, new.title, new.content, new.author, new.channel);
 END;
 
 CREATE TRIGGER IF NOT EXISTS documents_au AFTER UPDATE ON documents BEGIN
-    INSERT INTO documents_fts(documents_fts, rowid, title, content)
-        VALUES ('delete', old.rowid, old.title, old.content);
-    INSERT INTO documents_fts(rowid, title, content)
-        VALUES (new.rowid, new.title, new.content);
+    INSERT INTO fts_documents(fts_documents, rowid, title, content, author, channel)
+        VALUES ('delete', old.rowid, old.title, old.content, old.author, old.channel);
+    INSERT INTO fts_documents(rowid, title, content, author, channel)
+        VALUES (new.rowid, new.title, new.content, new.author, new.channel);
 END;
 
 CREATE TRIGGER IF NOT EXISTS documents_ad AFTER DELETE ON documents BEGIN
-    INSERT INTO documents_fts(documents_fts, rowid, title, content)
-        VALUES ('delete', old.rowid, old.title, old.content);
+    INSERT INTO fts_documents(fts_documents, rowid, title, content, author, channel)
+        VALUES ('delete', old.rowid, old.title, old.content, old.author, old.channel);
 END;
 
 -- Attachments
