@@ -274,7 +274,7 @@ INFO sync started source=slack
 INFO sync complete source=slack documents_indexed=NNN duration_ms=NNN
 ```
 
-If you see `ERROR` lines mentioning Slack, the error message will indicate which credential or scope is at fault.
+If you see `WARN` or `ERROR` lines mentioning Slack (a failed Slack sync is logged as `job failed` at `WARN`), the error message will indicate which credential or scope is at fault.
 
 ---
 
