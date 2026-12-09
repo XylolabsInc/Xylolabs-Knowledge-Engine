@@ -265,9 +265,9 @@ The shell scripts in `scripts/` use their own set of environment variables (not 
 
 ## API Reference
 
-The REST API is served on `http://{API_HOST}:{API_PORT}` (default `http://localhost:8080`).
+Use the HTTPS hostname configured for the deployment to call the API remotely. The examples in this section use the worker's direct loopback listener at `http://localhost:8080` from the same host.
 
-The endpoints below, except `/health`, are prefixed with `/api/v1/`.
+The knowledge API uses `/api/v1/`. Remote callers need a [login session](#authentication). `GET /health` is available without a session.
 
 ### Health Check
 
@@ -451,20 +451,17 @@ The Knowledge Engine includes a built-in web console for monitoring and explorin
 The console is available at:
 
 - **Local development:** `http://localhost:8080/console`
-- **Production:** `https://your-domain/console`
+- **Production** `https://kb.example.com/console` with your deployment's hostname
 
 ### Authentication
 
-Password protection is optional and configured via environment variables:
+Production enables session authentication through `CONSOLE_USERNAME` and `CONSOLE_PASSWORD`. Keep the production password in the service's private environment file. An empty password disables authentication for local development. Direct loopback requests from the service host can access the API without a session. Requests forwarded through NGINX use session authentication.
 
-```bash
-# Default username
-CONSOLE_USERNAME=admin
-# Leave empty to disable authentication
-CONSOLE_PASSWORD=yourpassword
-```
+1. Send the username and password as JSON fields `username` and `password` to `POST /console/login` over HTTPS.
+2. Retain the Secure, HttpOnly `xke_session` cookie. Send it on subsequent API requests. Call `GET /console/auth/check` to check whether the session is valid and retrieve its `csrf_token`.
+3. Send the CSRF token in `X-CSRF-Token` for state-changing requests, including `POST /console/logout`.
 
-If `CONSOLE_PASSWORD` is empty, the console is publicly accessible without authentication.
+Sessions expire after 14 days and on service restart. Protected routes return HTTP 401 when the session is missing or invalid.
 
 ### URL Routing
 
@@ -793,9 +790,11 @@ Set `SERVER_HOST` to the deploy server's host name before running these commands
 export SERVER_HOST=kb.example.com
 
 ./scripts/deploy.sh              # Build, upload, restart
-./scripts/deploy.sh --with-env   # Also upload .env
+./scripts/deploy.sh --with-env   # Replace the service environment file
 ./scripts/deploy.sh --with-cron  # Also install crontab
 ```
+
+Use the default deployment to retain the server environment. For an approved environment update, keep the production login settings in the file supplied with `--with-env` and verify protected endpoints after the service restarts.
 
 **`scripts/generate-kb.sh`**: Fetches new documents from the Go worker API, invokes `kb-gen` (Gemini) to transform them into structured markdown, and commits and pushes to the knowledge repo. Falls back to Claude Code CLI for a source when `kb-gen` fails on it.
 - Runs as a cron job every 6 hours

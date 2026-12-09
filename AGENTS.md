@@ -241,6 +241,8 @@ All configuration is via environment variables. `cmd/xylolabs-kb/main.go` calls 
 
 Global settings use no prefix: `LOG_LEVEL`, `DB_PATH`, `ATTACHMENT_PATH`, `API_HOST`, `API_PORT`.
 
+Enable API sessions in production. Retain the server's `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for environment updates. Verify `/health` and a protected API route after an approved deployment. See the [authentication instructions](README.md#authentication).
+
 ---
 
 ## Scripts
