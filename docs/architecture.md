@@ -123,10 +123,12 @@ Worker goroutines respect the `done` channel for graceful shutdown.
 
 ### `internal/api`: HTTP REST API
 
-Thin HTTP layer using the Go standard library (`net/http`). Reads directly from `kb.Storage`.
+Thin HTTP layer using the Go standard library (`net/http`). Reads directly from `kb.Storage`. NGINX fronts the worker over HTTPS in production.
+
+The production console and protected API share a cookie-based session. The worker checks the session on remote requests and checks `X-CSRF-Token` on writes. Host-local jobs use the direct loopback listener. See the [API authentication instructions](../README.md#authentication).
 
 Routes:
-- `GET /health`: liveness probe
+- `GET /health` checks service health and requires no session
 - `GET /api/v1/search`: full-text search with filter parameters
 - `GET /api/v1/documents`: list documents with source/since/limit/offset/order filters (used by kb-gen, which passes `order=asc` so incremental runs drain oldest-first)
 - `GET /api/v1/documents/{id}`: single document fetch
