@@ -1,14 +1,31 @@
-<div align="center">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/XylolabsInc/dx-open-runtime/main/assets/xylolabs-lockup-dark.svg">
+    <img src="https://raw.githubusercontent.com/XylolabsInc/dx-open-runtime/main/assets/xylolabs-lockup.svg" alt="Xylolabs" width="360">
+  </picture>
+</p>
 
-# Xylolabs Knowledge Engine
+<h1 align="center">Xylolabs Knowledge Engine</h1>
 
-[Go 1.26+](https://go.dev) · [License](LICENSE) · [Build](https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine/actions/workflows/ci.yml)
+<p align="center"><b>Team chat and documents in one searchable knowledge base</b></p>
+
+<p align="center">
+  <img alt="Slack: ingest + bot" src="https://img.shields.io/badge/Slack-ingest%20%2B%20bot-41B9B9">
+  <img alt="Discord: ingest + bot" src="https://img.shields.io/badge/Discord-ingest%20%2B%20bot-41B9B9">
+  <img alt="Google Workspace: ingest" src="https://img.shields.io/badge/Google%20Workspace-ingest-41B9B9">
+  <img alt="Notion: ingest" src="https://img.shields.io/badge/Notion-ingest-41B9B9">
+  <img alt="REST API: supported" src="https://img.shields.io/badge/REST%20API-supported-41B9B9">
+  <br>
+  <img alt="Go 1.26+" src="https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&amp;logoColor=white">
+  <img alt="SQLite FTS5" src="https://img.shields.io/badge/SQLite-FTS5-003B57?logo=sqlite&amp;logoColor=white">
+  <img alt="Gemini API" src="https://img.shields.io/badge/Gemini-API-8E75B2?logo=googlegemini&amp;logoColor=white">
+  <img alt="Docker: Dockerfile + Compose" src="https://img.shields.io/badge/Docker-Dockerfile%20%2B%20Compose-2496ED?logo=docker&amp;logoColor=white">
+  <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555555">
+</p>
+
+[Build](https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine/actions/workflows/ci.yml)
 
 An always-on service that ingests Slack messages, Discord messages, Google Workspace documents, and Notion pages into a single searchable knowledge base, with chat bots for Slack and Discord that answer questions grounded in your organization's data.
-
----
-
-</div>
 
 ## Features
 
