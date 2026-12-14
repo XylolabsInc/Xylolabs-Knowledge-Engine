@@ -27,26 +27,15 @@
 
 An always-on service that ingests Slack messages, Discord messages, Google Workspace documents, and Notion pages into a single searchable knowledge base, with chat bots for Slack and Discord that answer questions grounded in your organization's data.
 
-## Features
+## Capabilities
 
-- **Multi-platform bot interface**: @mention or DM the bot in Slack or Discord to ask questions, create documents, manage spreadsheets, build presentations, and organize files
-- **Unified ingestion**: pulls content from Slack (messages, threads, files), Discord (messages, files), Google Workspace (Docs, Sheets, Slides, Calendar, Drive files), and Notion (pages, databases) into one store
-- **Full-text search**: SQLite FTS5 index with relevance scoring and snippet extraction across all sources
-- **Markdown knowledge repo**: curated knowledge stored as structured markdown in a Git repository; the bot reads indexes hierarchically and fetches only relevant detail files
-- **Incremental sync**: cursor-based sync state tracking per source; Slack, Discord, and Google Drive fetch only new or updated content after the first pass
-- **Real-time Slack events**: Socket Mode listener for immediate ingestion of new messages without polling
-- **Real-time Discord events**: Discord gateway listener for immediate ingestion of new messages
-- **Slack auto-join**: the Slack connector joins every public channel that is not archived during each sync, and each newly created public channel when Slack sends `channel_created`; the Discord connector does not join channels
-- **Gemini-backed bot**: answers are grounded in the markdown knowledge repo, with function calling support for Google Drive and Notion write operations. Responds in the user's language (English by default)
-- **Google Calendar sync**: indexes calendar events (past 90 days to next 90 days) with attendees, location, and description
-- **File content extraction**: extracts text from PDFs, images (via Gemini vision), Office documents (DOCX/XLSX/PPTX), and web links during ingestion
-- **Attachment management**: records file attachment metadata with MIME type tracking and size accounting
-- **Structured metadata**: preserves author, channel/workspace, parent threading, content type, and timestamps
-- **REST API**: HTTP endpoints for search, document retrieval, sync status, and statistics
-- **Graceful shutdown**: on SIGINT/SIGTERM each shutdown step runs under a time limit, and a sync still running is cut off
-- **Zero CGO dependency**: uses `modernc.org/sqlite` (pure Go) for cross-compilation
-- **Configurable via environment**: all settings driven by environment variables; no config files required
-- **Docker-ready**: multi-stage Dockerfile with non-root user and health check
+| Area | Details |
+| --- | --- |
+| Connectors | Slack (Socket Mode push, threads, files, auto-join public channels), Discord (gateway push, messages, files), Google Workspace (Docs, Sheets, Slides, Drive, 90-day Calendar), and Notion (pages, databases), with cursor-based incremental sync. |
+| File extraction | Extracts text from PDFs, images (Gemini vision), Office files (DOCX/XLSX/PPTX), and web URLs, tracking attachment metadata, MIME types, and sizes. |
+| Storage & search | Pure-Go SQLite (`modernc.org/sqlite`, zero CGO) with FTS5 BM25 search, snippet extraction, and preserved author/channel/thread metadata; curated markdown knowledge is written to a Git repository (`kb-gen`). |
+| Chat bots & API | Slack and Discord bots grounded in the hierarchical markdown KB with Gemini function calling for Google Drive and Notion writes (replies in the user's language, English default), plus a REST API for search, document retrieval, sync status, and stats. |
+| Operations | Configured entirely through environment variables, bounded graceful shutdown on SIGINT/SIGTERM, and multi-stage non-root Docker build with health check. |
 
 ## Architecture
 
@@ -169,13 +158,6 @@ Connectors are auto-enabled based on credential presence: there are no `SLACK_EN
 | `API_HOST` | Interface to bind the HTTP server | `0.0.0.0` |
 | `API_PORT` | Port for the HTTP REST API | `8080` |
 
-### Google Workspace
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `GOOGLE_IMPERSONATE_EMAIL` | Workspace user the Calendar, Tasks and Gmail clients impersonate via domain-wide delegation (service account credentials only). Also the sender of `send_email`, which fails when this is empty, whatever the credential type | none |
-| `GOOGLE_DEFAULT_CALENDAR_ID` | Calendar the bot reads and writes events against | none |
-
 ### Slack
 
 | Variable | Description | Default |
@@ -210,6 +192,8 @@ The **MESSAGE_CONTENT** privileged gateway intent must be enabled in the [Discor
 | `GOOGLE_SYNC_INTERVAL` | How often to poll for changes | `15m` |
 | `GOOGLE_DRIVE_FOLDERS` | Comma-separated Drive folder IDs to index (empty = all accessible) | none |
 | `GOOGLE_SCOPES` | Comma-separated OAuth scopes the connector requests; replaces the defaults | `drive`, `documents`, `spreadsheets`, `presentations`, `calendar`, `tasks`, `gmail.send` (each under `https://www.googleapis.com/auth/`) |
+| `GOOGLE_IMPERSONATE_EMAIL` | Workspace user the Calendar, Tasks and Gmail clients impersonate via domain-wide delegation (service account credentials only). Also the sender of `send_email`, which fails when this is empty, whatever the credential type | none |
+| `GOOGLE_DEFAULT_CALENDAR_ID` | Calendar the bot reads and writes events against | none |
 
 Google is auto-enabled when `GOOGLE_CREDENTIALS_FILE` exists on disk.
 
@@ -449,24 +433,22 @@ curl http://localhost:8080/api/v1/stats
 
 The Knowledge Engine includes a built-in web console for monitoring and exploring your knowledge base.
 
-### Features
+### Views
 
-- **Dashboard**: overview statistics (total document counts, total attachments and their recorded size, sync status for each source)
-- **Documents**: directory-style browser to navigate documents organized by source and channel with breadcrumb navigation
-- **Search**: full-text search with filters by source, channel, and author
-- **Sources** (a section of the Dashboard, not a separate tab): sync status monitoring for Slack, Discord, Google Workspace, and Notion with manual sync triggers
-- **Jobs**: view scheduled message jobs
-- **Raw Data** (`#tab/index`): tree view of the newest 1,000 documents organized by source and channel, with Slack threads grouped
-- **KB**: browser for the markdown knowledge repo (`KB_REPO_DIR`), merged with a source and channel tree of the newest 1,000 stored documents
-- **Manual KB**: add, edit, and delete documents with the `manual` source, typed in or uploaded as a file
-- **Graph**: graph of the newest 1,000 documents by source, channel, and Slack thread, with a source filter and a toggle for document nodes
+| View | Purpose |
+| --- | --- |
+| Dashboard | Overview statistics (document counts, attachment totals and recorded size, per-source sync status, and manual sync triggers). |
+| Documents | Directory-style browser by source and channel with breadcrumb navigation. |
+| Search | Full-text search with source, channel, and author filters. |
+| Jobs | Scheduled message jobs view. |
+| Raw Data (`#tab/index`) | Tree of the newest 1,000 documents by source and channel with Slack threads grouped. |
+| KB | Browser for the markdown knowledge repo (`KB_REPO_DIR`), merged with the newest 1,000 stored documents. |
+| Manual KB | Add, edit, and delete `manual`-source documents via text or file upload. |
+| Graph | Graph of the newest 1,000 documents by source, channel, and Slack thread, with source filter and document-node toggle. |
 
 ### Access
 
-The console is available at:
-
-- **Local development:** `http://localhost:8080/console`
-- **Production** `https://kb.example.com/console` with your deployment's hostname
+The console runs at `http://localhost:8080/console` in local development and at `https://kb.example.com/console` (your deployment hostname) in production.
 
 ### Authentication
 
@@ -498,11 +480,7 @@ The console uses hash-based routing:
 
 ### Production Deployment with Nginx
 
-A production nginx configuration is included at `configs/nginx-xylolabs-kb.conf` with:
-
-- **SSL/TLS**: a header comment gives the certbot command for a Let's Encrypt certificate
-- **Rate limiting**: protects login endpoints (5 requests/minute) and API (30 requests/second)
-- **Security headers**: X-Frame-Options, X-Content-Type-Options
+`configs/nginx-xylolabs-kb.conf` includes certbot TLS setup instructions, rate limits (5 requests/minute on login endpoints and 30 requests/second on the API), and `X-Frame-Options` / `X-Content-Type-Options` headers.
 
 To deploy with nginx, first replace `kb.example.com` in `configs/nginx-xylolabs-kb.conf` with your host name:
 
@@ -520,11 +498,7 @@ This will:
 
 ## Chat Bot
 
-The Knowledge Engine provides chat bots for **Slack** and **Discord**. When `GEMINI_API_KEY` or `LLM_API_KEY` is set and the respective platform is enabled, the bot can respond to:
-
-- **@mentions**: mention the bot in any channel and ask a question
-- **Direct messages**: send the bot a DM
-- **Thread replies**: once the bot responds in a thread, subsequent messages are handled without an @mention
+The Knowledge Engine provides chat bots for Slack and Discord. When `GEMINI_API_KEY` or `LLM_API_KEY` is set and the platform is enabled, the bot responds to channel @mentions, direct messages, and follow-up replies inside threads where it has already replied.
 
 ### Platform-Specific Formatting
 
@@ -549,23 +523,29 @@ The bot:
 
 ### Additional Bot Capabilities
 
-- **Tool calling (function calling)**: 49 tools for Google Workspace, Notion, scheduling, search, screenshots, file attachments, and cross-channel messaging via Gemini function calling:
-  - **Google Drive:** `search_drive`, `get_drive_file_info`, `create_drive_folder`, `upload_to_drive`, `delete_drive_file`, `rename_drive_file`, `move_drive_file`, `copy_drive_file`, `list_drive_folder`, `share_drive_file`, `export_as_pdf`
-  - **Google Docs:** `create_google_doc`, `read_google_doc`, `edit_google_doc`, `append_to_google_doc`
-  - **Google Sheets:** `read_google_sheet`, `create_google_sheet`, `edit_google_sheet`, `append_google_sheet`, `get_sheet_metadata`, `clear_google_sheet`, `add_sheet_tab`
-  - **Google Slides:** `read_google_slides`, `create_google_slides`, `add_slide`, `delete_slide`
-  - **Google Calendar:** `create_calendar_event`, `edit_calendar_event`, `delete_calendar_event`, `list_calendar_events`, `add_event_attendees`, `list_calendars`
-  - **Google Tasks:** `create_task`, `edit_task`, `delete_task`, `list_tasks`, `list_task_lists`
-  - **Gmail:** `send_email`
-  - **Notion:** `create_notion_page`, `update_notion_page`
-  - **Scheduling:** `schedule_message`, `create_recurring_job`, `list_scheduled_jobs`, `cancel_scheduled_job`
-  - **Other:** `search_knowledge_base`, `read_knowledge_base_document`, `screenshot_url`, `attach_file` (send a generated text file such as `.ics` or `.csv`), `send_message`
-- **Multi-turn conversations**: up to 20 prior messages from the thread are included as context
-- **Bidirectional learning**: when users share factual information, the bot can save it to the knowledge repo via LEARN blocks
-- **Business document lookup**: the system prompt tells the bot to give exact values for business registration numbers, corporate registration numbers, representative names, etc., with a link to the original document when available
-- **Reply length**: capped at 10,000 characters total, split into 3,000-character Slack Block Kit sections at paragraph or line boundaries
-- **DM event filtering (Slack)**: the connector only routes DM events for channels the bot is a participant in, so misdelivered `message.im` events from unrelated DMs are dropped before any Gemini call
-- **Empty-response guard**: if the model's reply is empty after stripping `===LEARN===` / `===REACT===` metadata, the bot does not post the empty body (Slack drops empty Block Kit messages silently) and still applies the requested emoji reaction
+The bot exposes 49 Gemini function-calling tools across workspace and messaging integrations:
+
+| Integration | Tools |
+| --- | --- |
+| Google Drive | `search_drive`, `get_drive_file_info`, `create_drive_folder`, `upload_to_drive`, `delete_drive_file`, `rename_drive_file`, `move_drive_file`, `copy_drive_file`, `list_drive_folder`, `share_drive_file`, `export_as_pdf` |
+| Google Docs | `create_google_doc`, `read_google_doc`, `edit_google_doc`, `append_to_google_doc` |
+| Google Sheets | `read_google_sheet`, `create_google_sheet`, `edit_google_sheet`, `append_google_sheet`, `get_sheet_metadata`, `clear_google_sheet`, `add_sheet_tab` |
+| Google Slides | `read_google_slides`, `create_google_slides`, `add_slide`, `delete_slide` |
+| Google Calendar | `create_calendar_event`, `edit_calendar_event`, `delete_calendar_event`, `list_calendar_events`, `add_event_attendees`, `list_calendars` |
+| Google Tasks | `create_task`, `edit_task`, `delete_task`, `list_tasks`, `list_task_lists` |
+| Gmail | `send_email` |
+| Notion | `create_notion_page`, `update_notion_page` |
+| Scheduling | `schedule_message`, `create_recurring_job`, `list_scheduled_jobs`, `cancel_scheduled_job` |
+| Other | `search_knowledge_base`, `read_knowledge_base_document`, `screenshot_url`, `attach_file` (generated `.ics`, `.csv`, etc.), `send_message` |
+
+Conversation and Slack behavior:
+
+- Up to 20 prior thread messages are included as multi-turn context.
+- Users can save new facts back to the knowledge repo through `LEARN` blocks.
+- Business document lookups return exact values (registration numbers, representative names) with a link to the original file when available.
+- Slack replies are capped at 10,000 characters and split into 3,000-character Block Kit sections at paragraph or line boundaries.
+- Slack DM routing drops misdelivered `message.im` events for channels where the bot is not a participant before calling Gemini.
+- If stripping `===LEARN===` / `===REACT===` directives leaves an empty body, the bot skips posting an empty Slack message and still applies the emoji reaction.
 
 ### Required Additional Slack Bot Scopes
 
@@ -592,8 +572,6 @@ When files are shared in Slack or Discord channels or uploaded to Google Drive, 
 | PPTX | Slide text extraction |
 | Web URLs | Article extraction (readability) |
 | Text files | Direct read |
-
----
 
 ## Data Sources
 
