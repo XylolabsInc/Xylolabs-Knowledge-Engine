@@ -2,9 +2,7 @@
 
 # Xylolabs Knowledge Engine
 
-[![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
-[![Build](https://img.shields.io/github/actions/workflow/status/XylolabsInc/Xylolabs-Knowledge-Engine/ci.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine/actions/workflows/ci.yml)
+[Go 1.26+](https://go.dev) · [License](LICENSE) · [Build](https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine/actions/workflows/ci.yml)
 
 An always-on service that ingests Slack messages, Discord messages, Google Workspace documents, and Notion pages into a single searchable knowledge base, with chat bots for Slack and Discord that answer questions grounded in your organization's data.
 
@@ -50,7 +48,7 @@ An always-on service that ingests Slack messages, Discord messages, Google Works
 
 ## Quickstart for Agents
 
-> Paste this prompt into [Claude Code](https://claude.com/claude-code), [OpenCode](https://github.com/nicepkg/opencode), [Codex](https://github.com/openai/codex), or any AI coding agent.
+> Paste this prompt into [Claude Code](https://code.claude.com/), [OpenCode](https://github.com/nicepkg/opencode), [Codex](https://github.com/openai/codex), or any AI coding agent.
 
 ```
 Set up Xylolabs Knowledge Engine from https://github.com/xylolabsinc/Xylolabs-Knowledge-Engine
@@ -260,7 +258,7 @@ The shell scripts in `scripts/` use their own set of environment variables (not 
 | `KB_GEN_THINKING` | Thinking level: `none`, `low`, `medium`, `high` | `high` |
 | `KB_GEN_API_KEY` | API key for KB generation | `$GEMINI_API_KEY` |
 | `MAX_DOCS_PER_SOURCE` | Max documents per fetch | `500` |
-| `CLAUDE_MODEL` | Claude model for fallback | `claude-opus-4-6` |
+| `CLAUDE_MODEL` | Claude model for fallback | [Script default](scripts/generate-kb.sh) |
 | `SERVER_HOST` | Deploy server's host name for `deploy.sh` (required) | none |
 
 ## API Reference
