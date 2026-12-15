@@ -1,7 +1,7 @@
 {
   "name": "@xylolabs/daouoffice-plugin",
   "private": true,
-  "author": "Jiyong Youn (Xylolabs Inc.)",
+  "author": "Jiyong Youn (hletrd), Xylolabs Inc.",
   "version": "0.1.0",
   "description": "DaouOffice plugin for the Xylolabs knowledge bot (MCP over stdio)",
   "type": "module",
