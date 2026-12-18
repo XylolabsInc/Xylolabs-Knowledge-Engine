@@ -46,7 +46,7 @@
 
 Contains:
 
-- **`types.go`**: domain types such as `Document`, `Attachment`, `SearchResult`, `SearchQuery`, `SyncState` and `Stats`, plus the two interfaces (`Storage`, `Connector`)
+- `types.go`: domain types such as `Document`, `Attachment`, `SearchResult`, `SearchQuery`, `SyncState` and `Stats`, plus the two interfaces (`Storage`, `Connector`)
 
 This package has no dependencies on any other internal package.
 
@@ -125,7 +125,7 @@ Worker goroutines respect the `done` channel for graceful shutdown.
 
 Thin HTTP layer using the Go standard library (`net/http`). Reads directly from `kb.Storage`. NGINX fronts the worker over HTTPS in production.
 
-The production console and protected API share a cookie-based session. The worker checks the session on remote requests and checks `X-CSRF-Token` on writes. Host-local jobs use the direct loopback listener. See the [API authentication instructions](../README.md#authentication).
+The production console and protected API share a cookie-based session. The worker checks the session on remote requests and checks `X-CSRF-Token` on writes. Host-local jobs use the direct loopback listener. See the [API authentication instructions](reference.md#authentication).
 
 Routes:
 - `GET /health` checks service health and requires no session
@@ -151,15 +151,15 @@ Responsibilities:
 - Default response language is English (the built-in system prompt tells the model to reply in the language the user writes in; the repo's `system-prompt.txt`, which `scripts/deploy.sh` uploads and `SYSTEM_PROMPT_FILE` can load, makes Korean the default instead)
 
 Additional behaviors:
-- **Function calling (tool use)**: supports the `internal/tools` registry (49 tools spanning Google Drive / Docs / Sheets / Slides / Calendar / Tasks / Gmail, Notion, scheduled jobs, URL screenshots, knowledge-base search, and cross-channel `send_message`). Uses Gemini's native function calling API with explicit `toolConfig` (mode: AUTO).
-- **Tool iteration fallback**: if the loop exits with the last `genResp` still containing `function_calls` (the model never produced text within the budget), the handler issues one more `gemini.Generate` call with `Tools = nil` to force a final text response. Without this guard the bot would post an empty Block Kit message, which Slack drops silently and looks like silence to the user.
-- **Empty-response guard**: if the response text is empty after `===SKIP===` / `===LEARN===` / `===REACT===` stripping and a reaction was requested, the handler skips `PostReply` entirely (so Slack never receives an empty message) but still emits the reaction.
-- **Thread tracking**: the bot maintains a dual cache (positive cache for tracked threads, 5-minute negative cache for non-bot threads) to enable thread continuation without @mentions
-- **Multi-turn context**: up to 20 prior thread messages are fetched and included as conversation history
-- **LEARN blocks**: when users share factual information, the bot extracts `===LEARN:===...===ENDLEARN===` blocks from Gemini responses and saves them to the KB repo via `kbReader.SaveFact()`
-- **Slack mrkdwn conversion**: `**bold** → *bold*`, `[text](url) → <url|text>`, `## Header → *Header*`. Uses Block Kit with explicit mrkdwn type
-- **Reply length**: capped at 10,000 characters overall, then split into 3,000-character Slack Block Kit sections at paragraph or line boundaries
-- **Identity**: the system prompt tells the model to identify as "Xylolabs Knowledge Engine" and not to disclose backend models or internal tool names
+- Function calling (tool use): supports the `internal/tools` registry (49 tools spanning Google Drive / Docs / Sheets / Slides / Calendar / Tasks / Gmail, Notion, scheduled jobs, URL screenshots, knowledge-base search, and cross-channel `send_message`). Uses Gemini's native function calling API with explicit `toolConfig` (mode: AUTO).
+- Tool iteration fallback: if the loop exits with the last `genResp` still containing `function_calls` (the model never produced text within the budget), the handler issues one more `gemini.Generate` call with `Tools = nil` to force a final text response. Without this guard the bot would post an empty Block Kit message, which Slack drops silently and looks like silence to the user.
+- Empty-response guard: if the response text is empty after `===SKIP===` / `===LEARN===` / `===REACT===` stripping and a reaction was requested, the handler skips `PostReply` entirely (so Slack never receives an empty message) but still emits the reaction.
+- Thread tracking: the bot maintains a dual cache (positive cache for tracked threads, 5-minute negative cache for non-bot threads) to enable thread continuation without @mentions
+- Multi-turn context: up to 20 prior thread messages are fetched and included as conversation history
+- LEARN blocks: when users share factual information, the bot extracts `===LEARN:===...===ENDLEARN===` blocks from Gemini responses and saves them to the KB repo via `kbReader.SaveFact()`
+- Slack mrkdwn conversion: `**bold** → *bold*`, `[text](url) → <url|text>`, `## Header → *Header*`. Uses Block Kit with explicit mrkdwn type
+- Reply length: capped at 10,000 characters overall, then split into 3,000-character Slack Block Kit sections at paragraph or line boundaries
+- Identity: the system prompt tells the model to identify as "Xylolabs Knowledge Engine" and not to disclose backend models or internal tool names
 
 The bot only activates when `GEMINI_API_KEY` or `LLM_API_KEY` is set. Slack ingestion can still run without either key.
 
@@ -168,9 +168,9 @@ The bot only activates when `GEMINI_API_KEY` or `LLM_API_KEY` is set. Slack inge
 Manages Google Drive and Notion write operations, invoked by the bot via Gemini function calling.
 
 Components:
-- **`executor.go`**: tool registry and dispatcher. Holds function declarations for all 49 tools, dispatches calls by name, manages file attachments from Slack messages
-- **`google_writer.go`**: Google Drive write operations using the Drive API v3. `CreateDoc()`, `CreateFolder()`, `UploadFile()`, `DeleteFile()`, `RenameFile()`, `UpdateDocContent()`. Default folder: shared drive root
-- **`notion_writer.go`**: Notion write operations via REST API. `CreatePage()` creates pages with title + content blocks; `AppendToPage()` adds content to existing pages. Supports heading, list, and paragraph block types with Notion's 2000-char rich_text limit
+- `executor.go`: tool registry and dispatcher. Holds function declarations for all 49 tools, dispatches calls by name, manages file attachments from Slack messages
+- `google_writer.go`: Google Drive write operations using the Drive API v3. `CreateDoc()`, `CreateFolder()`, `UploadFile()`, `DeleteFile()`, `RenameFile()`, `UpdateDocContent()`. Default folder: shared drive root
+- `notion_writer.go`: Notion write operations via REST API. `CreatePage()` creates pages with title + content blocks; `AppendToPage()` adds content to existing pages. Supports heading, list, and paragraph block types with Notion's 2000-char rich_text limit
 
 The executor is wired to the bot handler in `main.go` after all connectors are initialized. It requires the Google Drive service (from the Google connector) and/or the Notion API key.
 
@@ -216,12 +216,12 @@ index cache and invalidated on a successful `git pull`.
 
 Wraps the Google Gemini API for two use cases:
 
-1. **Text generation**: for bot responses
+1. Text generation: for bot responses
    - Takes a prompt with KB context + user question
    - Calls Gemini with configurable thinking budget (none/low/medium/high)
    - Buffers complete response including thinking output
 
-2. **Vision**: for image and PDF description
+2. Vision: for image and PDF description
    - Accepts image bytes or PDF file path
    - Calls Gemini vision API
    - Returns text description of content

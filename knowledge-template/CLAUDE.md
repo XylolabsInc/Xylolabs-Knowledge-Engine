@@ -209,6 +209,7 @@ summary: "{One-line summary}"
 ```
 
 #### Original File Access Rule
+
 For documents where the original file is essential (certificates, registrations, legal documents, contracts, invoices, images, presentations, spreadsheets, PDFs), you MUST:
 1. Always include the `url` field in frontmatter (the Google Drive or Notion link)
 2. Always add a prominent link at the bottom of the document: `**[원본 문서 보기 (Google Drive)]({url})**`
@@ -226,6 +227,7 @@ Same format as Google Documents.
 ## Processing Rules
 
 ### Noise Filtering (CRITICAL)
+
 SKIP these entirely (do NOT include in digests or counts):
 - Bot join/leave messages ("님이 채널에 참여함", "joined the channel")
 - Empty messages or messages with only reactions
@@ -234,6 +236,7 @@ SKIP these entirely (do NOT include in digests or counts):
 - Channel topic/purpose changes
 
 ### Content Enhancement
+
 - When a URL is shared, try to describe what it links to based on context
 - When Korean and English mix, preserve both naturally
 - Extract specific names, dates, numbers, product names as keywords
@@ -241,6 +244,7 @@ SKIP these entirely (do NOT include in digests or counts):
 - Identify action items (even implicit ones like "I'll check on that")
 
 ### Summarization Quality
+
 - BAD: "Various topics were discussed by team members"
 - GOOD: "안광석 shared the AW2026 competitor analysis and demo page with LLM integration. 김수환 proposed timeline adjustments for the Q2 release."
 - Always use specific names, not "a team member"
@@ -248,6 +252,7 @@ SKIP these entirely (do NOT include in digests or counts):
 - Include numbers and dates when available
 
 ### Index Maintenance
+
 **CRITICAL: MERGE, NEVER OVERWRITE.** When updating index files (slack/README.md, discord/README.md, indexes/*.md, google/README.md, notion/README.md, channel README.md files), you MUST read the existing file first and MERGE new entries into it. Never rewrite an index from scratch with only the current batch's data. Preserve all existing channel entries, topic entries, people entries, and keyword entries. Only ADD new entries or UPDATE existing ones. If processing a batch for channel X, do not remove channels Y and Z from the Slack README.
 
 After processing documents, update ALL index files:
@@ -262,10 +267,12 @@ After processing documents, update ALL index files:
 9. `README.md`: master index if structure changed
 
 ### Meta Files
+
 - Update `_meta/sync-state.json` with latest processed timestamp per source
 - Update `_meta/document-map.json` with source_id → file path mapping
 
 ### Cross-referencing
+
 - Link between daily digests when a topic spans multiple days: `[continued from yesterday](../YYYY-MM-DD.md)`
 - Link to related channels when a topic is discussed across channels
 - Use relative links only

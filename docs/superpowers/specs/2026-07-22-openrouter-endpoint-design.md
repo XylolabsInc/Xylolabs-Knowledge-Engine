@@ -1,4 +1,4 @@
-# OpenRouter (OpenAI-Compatible) Endpoint Support — Design
+# OpenRouter (OpenAI-Compatible) Endpoint Support: Design
 
 **Date**: 2026-07-22
 **Status**: Approved design, pending implementation
@@ -12,7 +12,7 @@ everything unset keeps native Gemini.
 ## Goal
 
 Let the KB service (Slack/Discord bot, kb-gen, image extractor) talk to any
-OpenAI-compatible `chat/completions` endpoint — primarily OpenRouter — as a
+OpenAI-compatible `chat/completions` endpoint, primarily OpenRouter, as a
 deploy-time switch. Native Gemini remains the zero-config default and keeps
 its full feature set. Also bump every outdated `gemini-3.5-flash` default to
 `gemini-3.6-flash` (current GA model).
@@ -42,7 +42,7 @@ small `GeminiClient` interface).
 
 | Env var | Default | Meaning |
 |---|---|---|
-| `LLM_ENDPOINT` | *(empty — native Gemini mode)* | Full URL of an OpenAI-compatible `chat/completions` endpoint, e.g. `https://openrouter.ai/api/v1/chat/completions` (same convention as xylolabs-api) |
+| `LLM_ENDPOINT` | *(empty, native Gemini mode)* | Full URL of an OpenAI-compatible `chat/completions` endpoint, e.g. `https://openrouter.ai/api/v1/chat/completions` (same convention as xylolabs-api) |
 | `LLM_API_KEY` | *(falls back to `GEMINI_API_KEY`)* | Bearer key for `LLM_ENDPOINT` |
 
 - Added to `internal/config/config.go` next to the Gemini fields
@@ -50,7 +50,7 @@ small `GeminiClient` interface).
 - Existing model variables keep their names and semantics: `GEMINI_MODEL`,
   `GEMINI_PRO_MODEL`, `KB_GEN_MODEL`. In OpenRouter mode the operator sets
   them to OpenRouter-style IDs (e.g. `google/gemini-3.6-flash`). No new model
-  variables — the service already has three model slots and duplicating them
+  variables: the service already has three model slots and duplicating them
   per provider would double the surface for no benefit.
 - Validation: if `LLM_ENDPOINT` is set it must parse as an `http(s)` URL.
 
@@ -60,7 +60,7 @@ One client, two transports, selected at construction:
 
 - `NewClient(apiKey, model, logger)` unchanged (native mode).
 - New option `NewClient(...).WithEndpoint(baseURL string)` (or a
-  `NewOpenAIClient` constructor — implementer's choice, but the returned type
+  `NewOpenAIClient` constructor, implementer's choice, but the returned type
   stays `*Client` so all consumers compile unchanged).
 - `Generate`/`GenerateFromImage` keep their exact signatures and semantics;
   the transport translates `GenerateRequest`/`GenerateResponse` to/from the
@@ -78,7 +78,7 @@ Request mapping (OpenAI mode):
 | Inline image part | content array with `image_url` data URI |
 | `ThinkingLevel` none/low/medium/high | omit / `reasoning_effort: "low"/"medium"/"high"` |
 | `Tools` (`FunctionDeclaration`) | `tools: [{type: "function", function: {...}}]` |
-| `GoogleSearch: true` | **silently dropped** — one `slog.Warn` per process (`sync.Once`), request proceeds without grounding |
+| `GoogleSearch: true` | **silently dropped**; emit one `slog.Warn` per process (`sync.Once`), and the request proceeds without grounding |
 | `thoughtSignature` | dropped (no OpenAI equivalent) |
 
 Response mapping: `choices[0].message.content` → `Text`; `tool_calls` →
@@ -87,8 +87,8 @@ Response mapping: `choices[0].message.content` → `Text`; `tool_calls` →
 `Thinking` (best effort, informational only).
 
 Shared behavior (both modes): retry policy, Retry-After handling, timeout,
-50 MB cap, slog structured logging, context propagation — factored so the two
-transports reuse the same HTTP execution path.
+50 MB cap, slog structured logging, context propagation. These are factored so
+the two transports reuse the same HTTP execution path.
 
 ## Default model bump (independent of the transport work)
 

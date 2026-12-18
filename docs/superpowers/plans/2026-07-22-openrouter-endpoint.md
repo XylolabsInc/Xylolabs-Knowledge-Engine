@@ -1,4 +1,4 @@
-# OpenRouter (OpenAI-Compatible) Endpoint Support Implementation Plan — Xylolabs-Knowledge-Engine
+# OpenRouter (OpenAI-Compatible) Endpoint Support Implementation Plan: Xylolabs-Knowledge-Engine
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- `LLM_ENDPOINT` is the FULL chat/completions URL (e.g. `https://openrouter.ai/api/v1/chat/completions`) — same convention as xylolabs-api
+- `LLM_ENDPOINT` is the FULL chat/completions URL (e.g. `https://openrouter.ai/api/v1/chat/completions`), same convention as xylolabs-api
 - Key fallback: `LLM_API_KEY` → `GEMINI_API_KEY`; model vars unchanged (`GEMINI_MODEL`, `GEMINI_PRO_MODEL`, `KB_GEN_MODEL`)
 - `GoogleSearch` in OpenAI mode: silently dropped, one `slog.Warn` per process (`sync.Once`); `ThoughtSignature` dropped
 - All model-default bumps go to exactly `gemini-3.6-flash`
@@ -31,14 +31,14 @@
 - Modify: `scripts/deploy.sh:297` (hardcoded smoke/translator URL)
 - Modify: `README.md:211,220,232`, `docs/slack-bot.md:52,333,457`, `docs/setup.md:233`
 
-**Interfaces:** none — pure string bump, `gemini-3.5-flash` → `gemini-3.6-flash` at every listed site (and any other hit `rg -n 'gemini-3\.5' --iglob '!docs/superpowers'` finds; do not touch git history artifacts).
+**Interfaces:** none: pure string bump, `gemini-3.5-flash` → `gemini-3.6-flash` at every listed site (and any other hit `rg -n 'gemini-3\.5' --iglob '!docs/superpowers'` finds; do not touch git history artifacts).
 
-- [ ] **Step 1: Bump all sites** — mechanical replace at the paths above; re-run `rg -n 'gemini-3\.5' -g '!docs/superpowers/**'` and confirm zero hits remain.
+- [ ] **Step 1: Bump all sites**: mechanical replace at the paths above; re-run `rg -n 'gemini-3\.5' -g '!docs/superpowers/**'` and confirm zero hits remain.
 
 - [ ] **Step 2: Validate**
 
 Run: `go build ./... && go test -race ./...`
-Expected: PASS (client_test.go has no model-string assertions that pin 3.5 — if one fails, update the expectation in the same commit).
+Expected: PASS (client_test.go has no model-string assertions that pin 3.5; if one fails, update the expectation in the same commit).
 
 - [ ] **Step 3: Commit**
 
@@ -48,7 +48,7 @@ git commit -S -m "chore(gemini): ⬆️ bump default model to gemini-3.6-flash"
 git pull --rebase && git push
 ```
 
-### Task 2: Config — `LLM_ENDPOINT` / `LLM_API_KEY`
+### Task 2: Config: `LLM_ENDPOINT` / `LLM_API_KEY`
 
 **Files:**
 - Modify: `internal/config/config.go` (struct ~line 39-41, load ~line 100-102, `GeminiEnabled()` ~line 148, `Validate()` ~line 181)
@@ -111,7 +111,7 @@ func TestValidateLLMEndpoint(t *testing.T) {
 
 If the package has no existing `minimalValidConfig` helper, write one in the test file by constructing a `Config` with just the fields `Validate()` requires (read `Validate()` top-to-bottom and satisfy each check).
 
-- [ ] **Step 2: Run to verify failure** — `go test -race ./internal/config/` → compile error (fields/method missing).
+- [ ] **Step 2: Run to verify failure**: `go test -race ./internal/config/` → compile error (fields/method missing).
 
 - [ ] **Step 3: Implement**
 
@@ -161,9 +161,9 @@ func (c *Config) LLMKey() string {
 	}
 ```
 
-- [ ] **Step 4: Run** — `go test -race ./internal/config/` → PASS.
+- [ ] **Step 4: Run**: `go test -race ./internal/config/` → PASS.
 
-- [ ] **Step 5: Commit is deferred** — Tasks 2-5 land together as the feature commit in Task 5 Step 4 (they are one deliverable; the repo stays green between tasks because nothing consumes the new fields yet).
+- [ ] **Step 5: Commit is deferred**: Tasks 2-5 land together as the feature commit in Task 5 Step 4 (they are one deliverable; the repo stays green between tasks because nothing consumes the new fields yet).
 
 ### Task 3: OpenAI transport (`internal/gemini/openai_transport.go`)
 
@@ -427,7 +427,7 @@ func TestGenerateOpenAIMode(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run to verify failure** — `go test -race ./internal/gemini/` → compile errors (`buildOpenAIRequestBody`, `WithEndpoint` undefined).
+- [ ] **Step 2: Run to verify failure**: `go test -race ./internal/gemini/` → compile errors (`buildOpenAIRequestBody`, `WithEndpoint` undefined).
 
 - [ ] **Step 3: Implement `openai_transport.go`**
 
@@ -635,7 +635,7 @@ func parseOpenAIResponse(data []byte) (*GenerateResponse, error) {
 }
 ```
 
-Note: the `null` content in tool-call responses decodes into `""` for the `string` field — no special handling needed.
+The `null` content in tool-call responses decodes into `""` for the `string` field, so no special handling is needed.
 
 - [ ] **Step 4: Wire into `client.go`**
 
@@ -651,7 +651,7 @@ func (c *Client) WithEndpoint(endpoint string) *Client {
 }
 ```
 
-Extract the retry loop (lines 132-204) into a shared helper — same behavior, parameterized URL/headers (error strings keep the existing `gemini:` prefixes so log greps stay stable):
+Extract the retry loop (lines 132-204) into a shared helper with the same behavior and parameterized URL/headers (error strings keep the existing `gemini:` prefixes so log greps stay stable):
 
 ```go
 func (c *Client) doWithRetry(ctx context.Context, url string, header http.Header, body []byte) ([]byte, error) {
@@ -696,13 +696,13 @@ func (c *Client) doWithRetry(ctx context.Context, url string, header http.Header
 	// x-goog-api-key header and parseResponse.
 ```
 
-- [ ] **Step 5: Run** — `go test -race ./internal/gemini/` → all PASS (new tests + existing client_test.go untouched and green).
+- [ ] **Step 5: Run**: `go test -race ./internal/gemini/` → all PASS (new tests + existing client_test.go untouched and green).
 
-### Task 4: Wiring — service main + kb-gen
+### Task 4: Wiring: service main + kb-gen
 
 **Files:**
 - Modify: `cmd/xylolabs-kb/main.go:77-83` (client construction)
-- Modify: `cmd/kb-gen/main.go` (~line 246 client construction; api-key resolution block — grep `GEMINI_API_KEY` in the file)
+- Modify: `cmd/kb-gen/main.go` (~line 246 client construction; api-key resolution block, grep `GEMINI_API_KEY` in the file)
 
 **Interfaces:**
 - Consumes: `cfg.LLMEndpoint`, `cfg.LLMKey()` (Task 2); `(*gemini.Client).WithEndpoint` (Task 3).
@@ -724,7 +724,7 @@ func (c *Client) doWithRetry(ctx context.Context, url string, header http.Header
 	}
 ```
 
-- [ ] **Step 2: kb-gen** — where the client is built (~line 246):
+- [ ] **Step 2: kb-gen**: where the client is built (~line 246):
 
 ```go
 	client := gemini.NewClient(apiKey, model, logger)
@@ -736,7 +736,7 @@ func (c *Client) doWithRetry(ctx context.Context, url string, header http.Header
 
 and in kb-gen's api-key fallback chain, prefer `LLM_API_KEY` before `GEMINI_API_KEY` (mirror the flag help text: `"Gemini API key (or LLM_API_KEY/GEMINI_API_KEY env var)"`).
 
-- [ ] **Step 3: Validate** — `go build ./... && go test -race ./...` → green.
+- [ ] **Step 3: Validate**: `go build ./... && go test -race ./...` → green.
 
 ### Task 5: Scripts, docs, feature commit
 
@@ -747,7 +747,7 @@ and in kb-gen's api-key fallback chain, prefer `LLM_API_KEY` before `GEMINI_API_
 
 **Interfaces:** none.
 
-- [ ] **Step 1: deploy.sh translator** — make the inline Python honor the deployed env (it already receives the environment; `api_key` comes from the .env). Replace the fixed URL/payload with:
+- [ ] **Step 1: deploy.sh translator**: make the inline Python honor the deployed env (it already receives the environment; `api_key` comes from the .env). Replace the fixed URL/payload with:
 
 ```python
 llm_endpoint = os.environ.get("LLM_ENDPOINT", "")
@@ -772,9 +772,9 @@ else:
 
 and adapt the response parsing to branch: OpenAI → `data["choices"][0]["message"]["content"]`, native → existing `candidates` path. (`import os` if the snippet lacks it.) Run `bash -n scripts/deploy.sh`.
 
-- [ ] **Step 2: generate-kb.sh + docs** — add to generate-kb.sh's comment block: `# Set LLM_ENDPOINT/LLM_API_KEY to use an OpenAI-compatible endpoint (e.g. OpenRouter); model ids then use the provider's naming (google/gemini-3.6-flash).` README/setup.md: document the two new env vars in the configuration table with the OpenRouter example URL; slack-bot.md: one sentence noting Google Search grounding is disabled when `LLM_ENDPOINT` is set.
+- [ ] **Step 2: generate-kb.sh + docs**: add to generate-kb.sh's comment block: `# Set LLM_ENDPOINT/LLM_API_KEY to use an OpenAI-compatible endpoint (e.g. OpenRouter); model ids then use the provider's naming (google/gemini-3.6-flash).` README/setup.md: document the two new env vars in the configuration table with the OpenRouter example URL; slack-bot.md: one sentence noting Google Search grounding is disabled when `LLM_ENDPOINT` is set.
 
-- [ ] **Step 3: Full validation** — `go build ./... && go test -race ./... && bash -n scripts/deploy.sh && bash -n scripts/generate-kb.sh` → all green.
+- [ ] **Step 3: Full validation**: `go build ./... && go test -race ./... && bash -n scripts/deploy.sh && bash -n scripts/generate-kb.sh` → all green.
 
 - [ ] **Step 4: Feature commit**
 
