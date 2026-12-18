@@ -90,7 +90,7 @@ With `LLM_ENDPOINT` set, use provider-prefixed model IDs in `GEMINI_MODEL`/`GEMI
 
 ### Plugins
 
-Plugins connect the bot to other systems through a per-person account and a human approval step. See [docs/slack-bot.md](docs/slack-bot.md#connected-systems-plugins).
+Plugins connect the bot to other systems through a per-person account and a human approval step. See [docs/slack-bot.md](slack-bot.md#connected-systems-plugins).
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -128,7 +128,7 @@ The shell scripts in `scripts/` use their own set of environment variables (not 
 | `KB_GEN_THINKING` | Thinking level: `none`, `low`, `medium`, `high` | `high` |
 | `KB_GEN_API_KEY` | API key for KB generation | `$GEMINI_API_KEY` |
 | `MAX_DOCS_PER_SOURCE` | Max documents per fetch | `500` |
-| `CLAUDE_MODEL` | Claude model for fallback | [Script default](scripts/generate-kb.sh) |
+| `CLAUDE_MODEL` | Claude model for fallback | [Script default](../scripts/generate-kb.sh) |
 | `SERVER_HOST` | Deploy server's host name for `deploy.sh` (required) | none |
 
 ## API Reference

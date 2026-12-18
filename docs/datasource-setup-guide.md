@@ -72,8 +72,8 @@ xylolabs-kb connects to Slack, Google Workspace, Notion, and Discord, and each n
 3. A dialog titled "Create an app" appears with two options. Click **From scratch** (the left option). Do not choose "From an app manifest" unless you already have one.
 
 4. A second dialog appears with two fields:
-   - **App Name**: Enter `Xylolabs KB Bot` (or any name meaningful to your team). This name appears in Slack when the bot posts or is mentioned.
-   - **Pick a workspace to develop your app in**: Click the dropdown and select your workspace from the list.
+   - App Name: Enter `Xylolabs KB Bot` (or any name meaningful to your team). This name appears in Slack when the bot posts or is mentioned.
+   - Pick a workspace to develop your app in: Click the dropdown and select your workspace from the list.
 
 5. Click **Create App**.
 
@@ -173,7 +173,7 @@ Install the app to your workspace to generate the Bot User OAuth Token.
 3. A Slack permission review page appears listing all the scopes you configured. Review them, then click **Allow**.
 
 4. You are redirected back to the **OAuth & Permissions** page. At the top, under **OAuth Tokens for Your Workspace**, you will see:
-   - **Bot User OAuth Token**: a long string beginning with `xoxb-`. Copy it.
+   - Bot User OAuth Token: a long string beginning with `xoxb-`. Copy it.
 
    This is your `SLACK_BOT_TOKEN`. Store it securely: it grants the bot all the permissions you configured in the scopes section.
 
@@ -375,9 +375,9 @@ This method is recommended for production deployments in a Google Workspace orga
 2. Click **+ Create Service Account** at the top.
 
 3. Fill in the form:
-   - **Service account name**: `xylolabs-kb` (this creates a display name; the email will be auto-generated)
-   - **Service account ID**: This is auto-filled based on the name. The resulting email will look like `xylolabs-kb@your-project-id.iam.gserviceaccount.com`. Note this email. You will need it later.
-   - **Service account description**: `Service account for xylolabs-kb knowledge base indexer`
+   - Service account name: `xylolabs-kb` (this creates a display name; the email will be auto-generated)
+   - Service account ID: This is auto-filled based on the name. The resulting email will look like `xylolabs-kb@your-project-id.iam.gserviceaccount.com`. Note this email. You will need it later.
+   - Service account description: `Service account for xylolabs-kb knowledge base indexer`
 
 4. Click **Create and Continue**.
 
@@ -442,8 +442,8 @@ This step requires Google Workspace super-admin access. This is the step that le
 5. Click **Add new** at the top of the delegation list.
 
 6. A dialog appears with two fields:
-   - **Client ID**: Enter the numeric Client ID you noted in Part 3 (from the service account's Details tab).
-   - **OAuth Scopes (comma-delimited)**: Enter these three scopes on one line, separated by commas with no spaces. They are the scopes the impersonated Calendar, Tasks and Gmail clients request:
+   - Client ID: Enter the numeric Client ID you noted in Part 3 (from the service account's Details tab).
+   - OAuth Scopes (comma-delimited): Enter these three scopes on one line, separated by commas with no spaces. They are the scopes the impersonated Calendar, Tasks and Gmail clients request:
 
 ```
 https://www.googleapis.com/auth/calendar,https://www.googleapis.com/auth/tasks,https://www.googleapis.com/auth/gmail.send
@@ -480,15 +480,15 @@ Before creating OAuth credentials, you must configure the OAuth consent screen t
 1. In Google Cloud Console, go to **APIs & Services > OAuth consent screen** in the left sidebar.
 
 2. Choose the **User Type**:
-   - **Internal**: Only users within your Google Workspace organization can authorize. Choose this if the account granting access is in your org. Requires a Google Workspace account.
-   - **External**: Any Google account can authorize. Choose this for personal Gmail accounts or testing.
+   - Internal: Only users within your Google Workspace organization can authorize. Choose this if the account granting access is in your org. Requires a Google Workspace account.
+   - External: Any Google account can authorize. Choose this for personal Gmail accounts or testing.
 
 3. Click **Create**.
 
 4. Fill in the required fields on the "App information" page:
-   - **App name**: `Xylolabs KB Bot`
-   - **User support email**: Your email address
-   - **Developer contact information**: Your email address
+   - App name: `Xylolabs KB Bot`
+   - User support email: Your email address
+   - Developer contact information: Your email address
 
 5. Click **Save and Continue**.
 
@@ -706,16 +706,16 @@ Notion integrations are **internal** (private to your workspace) and use a singl
 
 3. You are on the integration creation form. Fill in the following fields:
 
-   - **Name**: `Xylolabs KB` (this name will appear to workspace members when you add the integration to a page, so make it recognizable).
-   - **Logo**: Optional. You can upload an icon to make the integration visually identifiable.
-   - **Associated workspace**: Click the dropdown and select the Notion workspace you want to index. If you manage multiple workspaces, make sure this is the correct one.
+   - Name: `Xylolabs KB` (this name will appear to workspace members when you add the integration to a page, so make it recognizable).
+   - Logo: Optional. You can upload an icon to make the integration visually identifiable.
+   - Associated workspace: Click the dropdown and select the Notion workspace you want to index. If you manage multiple workspaces, make sure this is the correct one.
 
 4. Under **Capabilities**, select:
    - **Read content** (required to read page content)
    - **Read comments** (optional)
    - **Read user information including email addresses** (optional; include for author attribution)
-   - **Insert content**: leave unchecked for indexing only (the sync only reads). Check it if the bot should create or append to Notion pages, because `create_notion_page` and `update_notion_page` use the same `NOTION_API_KEY`
-   - **Update content**: leave unchecked for indexing only. Check it together with **Insert content** if the bot should write to Notion
+   - Insert content: leave unchecked for indexing only (the sync only reads). Check it if the bot should create or append to Notion pages, because `create_notion_page` and `update_notion_page` use the same `NOTION_API_KEY`
+   - Update content: leave unchecked for indexing only. Check it together with **Insert content** if the bot should write to Notion
    - **No user information** / **No email addresses**: leave unchecked if you want author info
 
 5. Click **Submit** at the bottom.
@@ -966,8 +966,8 @@ The Notion API has a rate limit of approximately 3 requests per second per integ
 3. Under the bot's username, click **Reset Token** (or **Copy** if a token is already visible). A dialog will warn you that the existing token will be invalidated. Confirm and then **copy the new token immediately**. This is your `DISCORD_BOT_TOKEN`. Store it in a password manager or directly into your `.env` file. Discord will not show you this token again after you navigate away.
 
 4. Scroll down to the **Privileged Gateway Intents** section. These intents require explicit opt-in because they expose sensitive data:
-   - **MESSAGE CONTENT INTENT**: Required. Without this, the bot can see that a message was sent but cannot read its text content. Turn this **On**.
-   - **SERVER MEMBERS INTENT**: Optional. Required only if you need to resolve user display names or member metadata. Turn this **On** if you need author attribution beyond user IDs.
+   - MESSAGE CONTENT INTENT: Required. Without this, the bot can see that a message was sent but cannot read its text content. Turn this **On**.
+   - SERVER MEMBERS INTENT: Optional. Required only if you need to resolve user display names or member metadata. Turn this **On** if you need author attribution beyond user IDs.
 
 5. Click **Save Changes** at the bottom of the page.
 
@@ -986,11 +986,11 @@ The bot must be explicitly invited to your server with the correct permissions b
    - `applications.commands`: Required if you plan to register slash commands (optional for read-only indexing).
 
 3. A **Bot Permissions** panel appears below once `bot` is selected. Check the following permissions:
-   - **Read Messages/View Channels**: Required to see channels and their contents.
-   - **Read Message History**: Required to backfill historical messages. Without this, the bot can only see new messages sent after it joined.
-   - **Send Messages**: Required if the bot needs to respond or confirm actions.
-   - **Add Reactions**: Optional. Useful for reaction-based acknowledgment flows.
-   - **Attach Files**: Optional. Required if the bot sends file attachments in responses.
+   - Read Messages/View Channels: Required to see channels and their contents.
+   - Read Message History: Required to backfill historical messages. Without this, the bot can only see new messages sent after it joined.
+   - Send Messages: Required if the bot needs to respond or confirm actions.
+   - Add Reactions: Optional. Useful for reaction-based acknowledgment flows.
+   - Attach Files: Optional. Required if the bot sends file attachments in responses.
 
 4. Scroll to the bottom of the page to find the **Generated URL**. Copy this URL and open it in a new browser tab.
 
@@ -1166,10 +1166,10 @@ The `.env` file is for local development. For production:
 
 ### Principle of least privilege
 
-- **Slack**: Only add the scopes you use. If the bot does not need to answer direct messages, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
-- **Google**: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. xylolabs-kb only sends mail through Gmail and never reads it, so `gmail.readonly` is not needed. Share only the Drive folders you want indexed with the service account. `GOOGLE_DRIVE_FOLDERS` limits only the full sync that runs when no cursor is saved (the first sync). The change syncs after it have no folder filter.
-- **Notion**: For indexing only, enable "Read content". Add "Read user information" only if you need author attribution. Add "Insert content" and "Update content" only if the bot should create or append to Notion pages.
-- **Discord**: Only grant the bot permissions it needs. For read-only indexing, omit **Send Messages**, **Add Reactions**, and **Attach Files** if those features are not used. Disable **SERVER MEMBERS INTENT** if user name resolution is not required.
+- Slack: Only add the scopes you use. If the bot does not need to answer direct messages, do not add `im:history` and `im:read`. If you do not need file attachments, omit `files:read`.
+- Google: Set `GOOGLE_SCOPES` to only the scopes you use. The defaults are `drive`, `documents`, `spreadsheets`, `presentations`, `calendar` and `tasks` (all read-write) and `gmail.send`. xylolabs-kb only sends mail through Gmail and never reads it, so `gmail.readonly` is not needed. Share only the Drive folders you want indexed with the service account. `GOOGLE_DRIVE_FOLDERS` limits only the full sync that runs when no cursor is saved (the first sync). The change syncs after it have no folder filter.
+- Notion: For indexing only, enable "Read content". Add "Read user information" only if you need author attribution. Add "Insert content" and "Update content" only if the bot should create or append to Notion pages.
+- Discord: Only grant the bot permissions it needs. For read-only indexing, omit **Send Messages**, **Add Reactions**, and **Attach Files** if those features are not used. Disable **SERVER MEMBERS INTENT** if user name resolution is not required.
 
 ### Rotate tokens periodically
 
@@ -1184,10 +1184,10 @@ The `.env` file is for local development. For production:
 
 ### Audit access logs
 
-- **Slack**: Workspace owners can view app activity in the Slack Admin dashboard under **Apps** → your app.
-- **Google**: Go to Google Cloud Console → **APIs & Services** → **Credentials** to see last-used timestamps. Enable **Cloud Audit Logs** for detailed access logging.
-- **Notion**: Go to [notion.so/my-integrations](https://www.notion.so/my-integrations) → your integration → **Activity** (if available) to see recent API calls.
-- **Discord**: Go to [discord.com/developers/applications](https://discord.com/developers/applications) → your application → **OAuth2** to review authorized scopes. Use Discord's **Server Audit Log** (Server Settings → Audit Log) to review bot actions within your server.
+- Slack: Workspace owners can view app activity in the Slack Admin dashboard under **Apps** → your app.
+- Google: Go to Google Cloud Console → **APIs & Services** → **Credentials** to see last-used timestamps. Enable **Cloud Audit Logs** for detailed access logging.
+- Notion: Go to [notion.so/my-integrations](https://www.notion.so/my-integrations) → your integration → **Activity** (if available) to see recent API calls.
+- Discord: Go to [discord.com/developers/applications](https://discord.com/developers/applications) → your application → **OAuth2** to review authorized scopes. Use Discord's **Server Audit Log** (Server Settings → Audit Log) to review bot actions within your server.
 
 ### Secure the credentials files
 

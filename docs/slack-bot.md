@@ -212,9 +212,9 @@ For Notion write operations, the integration needs **Insert content** and **Upda
 
 Once the bot replies in a thread, subsequent messages in that thread are handled without an @mention. The bot uses a dual-cache system:
 
-1. **Positive cache**: threads where the bot has already replied (in-memory, no time-based expiration; every 10 minutes, if it holds more than 1,000 threads, half of its entries are dropped)
-2. **Negative cache**: threads confirmed not involving the bot (5-minute TTL)
-3. **API fallback**: on cache miss, queries Slack API for bot messages in the thread
+1. Positive cache: threads where the bot has already replied (in-memory, no time-based expiration; every 10 minutes, if it holds more than 1,000 threads, half of its entries are dropped)
+2. Negative cache: threads confirmed not involving the bot (5-minute TTL)
+3. API fallback: on cache miss, queries Slack API for bot messages in the thread
 
 ### Multi-turn Context
 
@@ -236,8 +236,8 @@ The system prompt tells Gemini to skip opinions, questions, and already-known fa
 The system prompt has rules for company information queries:
 
 - **Business registration** (`사업자등록증`): provides exact values for registration numbers, corporate registration numbers, representative names, company address, business type
-- **Financial details**: bank account numbers, seals (`인감`), articles of incorporation (`정관`)
-- **Original document links**: always includes links to original files (Google Drive/Notion) when available
+- Financial details: bank account numbers, seals (`인감`), articles of incorporation (`정관`)
+- Original document links: always includes links to original files (Google Drive/Notion) when available
 
 Example:
 ```
@@ -264,12 +264,12 @@ If a `===REACT===` block was present and the model's response is empty after str
 
 The bot uses a two-stage hierarchical approach to read the markdown knowledge repo:
 
-1. **Load indexes**: always reads `indexes/*.md` (topics, keywords, people, weekly summaries) and source/channel READMEs
-2. **Score sections**: splits each index into sections (by `##` headers), counts keyword matches against the query
-3. **Extract references**: finds markdown links (`](path.md)`) in high-scoring sections
-4. **Path matching**: also matches query keywords against all detail file paths
-5. **Load details**: reads the top 15 highest-scoring detail files
-6. **Build context**: combines indexes + relevant details into the Gemini prompt
+1. Load indexes: always reads `indexes/*.md` (topics, keywords, people, weekly summaries) and source/channel READMEs
+2. Score sections: splits each index into sections (by `##` headers), counts keyword matches against the query
+3. Extract references: finds markdown links (`](path.md)`) in high-scoring sections
+4. Path matching: also matches query keywords against all detail file paths
+5. Load details: reads the top 15 highest-scoring detail files
+6. Build context: combines indexes + relevant details into the Gemini prompt
 
 ---
 
@@ -380,14 +380,14 @@ When users attach files to messages they send to the bot, the system extracts co
 
 ### Response Quality
 
-1. **Index quality**: well-organized `indexes/*.md` files with links to detail documents improve retrieval
-2. **Gemini model**: `gemini-4-hydrogen` is recommended; see [Gemini models](https://aistudio.google.com/docs/models) for alternatives
-3. **Thinking level**: responses use low thinking level by default for fast response times
+1. Index quality: well-organized `indexes/*.md` files with links to detail documents improve retrieval
+2. Gemini model: `gemini-4-hydrogen` is recommended; see [Gemini models](https://aistudio.google.com/docs/models) for alternatives
+3. Thinking level: responses use low thinking level by default for fast response times
 
 ### Rate Limiting
 
-- **Tier**: Gemini API limits depend on your billing plan (free tier: 60 requests/minute)
-- **Handling**: The Gemini client retries a 429 or 5xx response (3 attempts in all, waiting 1 second and then 2 seconds between them). If the last attempt fails, the bot replies with `An error occurred:` followed by the client's error text, such as `gemini: API error 429 ...`
+- Tier: Gemini API limits depend on your billing plan (free tier: 60 requests/minute)
+- Handling: The Gemini client retries a 429 or 5xx response (3 attempts in all, waiting 1 second and then 2 seconds between them). If the last attempt fails, the bot replies with `An error occurred:` followed by the client's error text, such as `gemini: API error 429 ...`
 
 ### Timeout
 
@@ -484,18 +484,18 @@ With `CONSOLE_PASSWORD` set, the routes in steps 1 and 2 answer 401 to a request
 
 ### For Users
 
-1. **Be specific**: "How do I fix the auth bug?" yields better results than "help"
-2. **Use proper terminology**: use domain-specific terms that appear in KB content
-3. **Ask one question at a time**: multiple questions in one message may confuse the bot
-4. **Follow source links**: the system prompt tells the bot to include the original URL (Google Drive or Notion) when the reference material has one, and not to reveal which documents it referenced. Open the link to review the answer for accuracy
+1. Be specific: "How do I fix the auth bug?" yields better results than "help"
+2. Use proper terminology: use domain-specific terms that appear in KB content
+3. Ask one question at a time: multiple questions in one message may confuse the bot
+4. Follow source links: the system prompt tells the bot to include the original URL (Google Drive or Notion) when the reference material has one, and not to reveal which documents it referenced. Open the link to review the answer for accuracy
 
 ### For KB Maintainers
 
-1. **Keep docs fresh**: outdated docs confuse the bot and users
-2. **Use consistent terminology**: if your team says "deployment" and "release" interchangeably, add both as index terms
-3. **Structure docs clearly**: use headers and short paragraphs; bot extracts snippets and they should be self-contained
-4. **Add examples**: bot can cite specific code examples if they're in the KB
-5. **Link related docs**: use cross-references so bot can build broader context
+1. Keep docs fresh: outdated docs confuse the bot and users
+2. Use consistent terminology: if your team says "deployment" and "release" interchangeably, add both as index terms
+3. Structure docs clearly: use headers and short paragraphs; bot extracts snippets and they should be self-contained
+4. Add examples: bot can cite specific code examples if they're in the KB
+5. Link related docs: use cross-references so bot can build broader context
 
 ---
 
@@ -509,7 +509,7 @@ To use a different Gemini model, set `GEMINI_MODEL` (see the [Gemini models list
 GEMINI_MODEL=gemini-4-hydrogen
 ```
 
-Setting `LLM_ENDPOINT` (see [README.md](../README.md#gemini-ai)) routes the bot through an OpenAI-compatible provider such as OpenRouter instead of native Gemini. Use a provider-prefixed `GEMINI_MODEL` (e.g. `google/gemini-4-hydrogen`) in that mode. Google Search grounding is disabled whenever `LLM_ENDPOINT` is set.
+Setting `LLM_ENDPOINT` (see [reference.md](reference.md#gemini-ai)) routes the bot through an OpenAI-compatible provider such as OpenRouter instead of native Gemini. Use a provider-prefixed `GEMINI_MODEL` (e.g. `google/gemini-4-hydrogen`) in that mode. Google Search grounding is disabled whenever `LLM_ENDPOINT` is set.
 
 ### Disable the Bot
 

@@ -1,4 +1,4 @@
-# Plugin System and the DaouOffice Plugin — Design
+# Plugin System and the DaouOffice Plugin: Design
 
 **Date**: 2026-10-26
 **Status**: Approved scope (user, 2026-10-26), implementation in progress
@@ -71,7 +71,7 @@ plugins/daouoffice  (Node 24, @modelcontextprotocol/server v2, Playwright)
   (converted to Gemini function declarations), tool annotations
   (`readOnlyHint`, `destructiveHint`) for gating, `_meta` on each request for
   identity, and image or resource content for files.
-- Verified with a spike on 2026-10-26: Go SDK `github.com/modelcontextprotocol/go-sdk`
+- Confirmed with a spike on 2026-10-26: Go SDK `github.com/modelcontextprotocol/go-sdk`
   v1.7.0 client ↔ Node `@modelcontextprotocol/server` 2.4.0 over stdio
   negotiates protocol `2025-11-25`; request `_meta` arrives as
   `ctx.mcpReq._meta`; tool `_meta` and annotations round-trip.
@@ -227,20 +227,20 @@ Mode `interactive` events (`block_actions`, `view_submission`); Discord as
 
 Flows in `internal/bot/plugins.go`:
 
-- **First contact**: after any reply, if a plugin needs an account and the user
+- First contact: after any reply, if a plugin needs an account and the user
   has neither an account nor a prompt record, DM once:
   "다우오피스 계정을 연결하면 결재, 품의, 검수조서를 여기서 처리할 수 있습니다.
   [연결하기]". Record the prompt.
-- **Connect**: button → modal (아이디, 비밀번호, "봇이 로그인할 때 내 기존
+- Connect: button → modal (아이디, 비밀번호, "봇이 로그인할 때 내 기존
   접속을 끊어도 됩니다" checkbox) → ack immediately → DM "확인 중" →
   `Registry.Connect` → DM the result. The modal text is never logged.
-- **Approval**: the preview prompt has [상신] [취소]. Click → owner check →
+- Approval: the preview prompt has [상신] [취소]. Click → owner check →
   `UpdatePrompt("상신 중…")` → `Registry.Approve` → post the result in the
   thread (files too; `Private` files go by DM) → `UpdatePrompt` with the
   outcome. A thread reply that is exactly `승인`, `상신`, `진행` or `취소` from
   the owner while an action is pending in that thread does the same without
   the model. This also covers a workspace where buttons are unavailable.
-- **login_kick**: [끊고 진행] signs in with `AllowKick`, then re-runs the
+- login_kick: [끊고 진행] signs in with `AllowKick`, then re-runs the
   stored original message through `respond`.
 
 `internal/slack/connector.go` routes `socketmode.EventTypeInteractive` to the
@@ -293,7 +293,7 @@ test/*.test.mjs         node:test
 - Login (`dao/login.mjs`, from `session.mjs`) takes credentials as arguments.
   Wrong password → `AUTH_FAILED` (no retry). Duplicate modal → if `allowKick`
   click "기존 접속 종료", else `DUPLICATE_SESSION` and close the context.
-- No keepalive polling: the session is checked lazily before each action.
+- No keepalive polling: the session's validity is probed lazily before each action.
 - Rate limit: at most one login per account per 60 s and 10 per hour.
 
 ### Identity and per-user facts
