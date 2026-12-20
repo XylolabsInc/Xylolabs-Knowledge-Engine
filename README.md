@@ -10,18 +10,15 @@
 
 <h1 align="center">Xylolabs Knowledge Engine</h1>
 
-<p align="center"><b>Team chat and documents in one searchable knowledge base</b></p>
+Search messages and documents from Slack, Discord, Google Workspace, and Notion in one SQLite knowledge base. Set the source credentials in `.env` as described in the [setup guide](docs/setup.md), then start the service.
 
-<p align="center">
-  <a href="docs/reference.md">Reference</a> ·
-  <a href="docs/setup.md">Setup</a> ·
-  <a href="docs/datasource-setup-guide.md">Data sources</a> ·
-  <a href="docs/architecture.md">Architecture</a> ·
-  <a href="docs/slack-bot.md">Slack bot</a> ·
-  <a href="https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine/actions/workflows/ci.yml">CI</a>
-</p>
+```sh
+make run
+```
 
-Go 1.26+ service that ingests Slack, Discord, Google Workspace, and Notion into SQLite FTS5 (`modernc.org/sqlite`, zero CGO), curates structured markdown into a Git knowledge repo (`kb-gen`), and serves Slack/Discord bots, a web console, and a REST API.
+The [document list API](docs/reference.md#list-documents) returned 1,000 records in one page when queried with its maximum page size against a larger SQLite test dataset, newest first.
+
+[Hugging Face collection](https://huggingface.co/collections/Xylolabs/recent-frontier-releases-6b0445748de2afad46cab424) · [Xylolabs](https://xylolabs.com)
 
 ## Overview
 
