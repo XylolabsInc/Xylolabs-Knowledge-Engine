@@ -603,9 +603,6 @@ func (r *Registry) Approve(ctx context.Context, actionID string, by Identity) (*
 		return nil, act, err
 	}
 
-	ectx, cancel := context.WithTimeout(context.WithoutCancel(ctx), r.executeTimeout)
-	defer cancel()
-
 	req := CallRequest{Identity: identityFor(by, act.Origin), Tool: act.Tool, Mode: ModeExecute, Attachments: act.Attachments}
 	if err := json.Unmarshal([]byte(row.Args), &req.Args); err != nil {
 		r.finish(ctx, p, act, StatusFailed, mustJSON(map[string]string{"error": "stored arguments are unreadable"}, ""))
@@ -613,7 +610,11 @@ func (r *Registry) Approve(ctx context.Context, actionID string, by Identity) (*
 	}
 	var secrets []string
 	if len(p.AccountFields()) > 0 {
-		acct, creds, err := r.openAccount(ectx, act.UserKey, p)
+		// The account read gets its own deadline: executeTimeout bounds the
+		// plugin call, and a slow read must not spend it.
+		actx, acancel := stateCtx(ctx)
+		acct, creds, err := r.openAccount(actx, act.UserKey, p)
+		acancel()
 		if err != nil {
 			r.reopen(ctx, act)
 			return nil, act, err
@@ -622,6 +623,8 @@ func (r *Registry) Approve(ctx context.Context, actionID string, by Identity) (*
 	}
 
 	r.logger.Info("plugin action approved", "plugin", p.Name(), "tool", act.Tool, "action", actionID, "user", act.UserKey)
+	ectx, cancel := context.WithTimeout(context.WithoutCancel(ctx), r.executeTimeout)
+	defer cancel()
 	res, err := p.Call(ectx, req)
 	if err != nil {
 		if errors.Is(err, ErrNotConnected) || errors.Is(err, ErrAuthFailed) || errors.Is(err, ErrDuplicateSession) {
