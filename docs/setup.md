@@ -267,11 +267,14 @@ NOTION_ROOT_PAGES=abc123,def456
 
 ## 6. First Run
 
+The binary reads its settings from the environment and does not open `.env` itself, so export the file first. Docker Compose (`env_file`) and the systemd unit (`EnvironmentFile`) load it for you.
+
 ```bash
 # Create data directory
 mkdir -p data
 
-# Start the service
+# Export .env and start the service
+set -a; . ./.env; set +a
 ./bin/xylolabs-kb
 ```
 
