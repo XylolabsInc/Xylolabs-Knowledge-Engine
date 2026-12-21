@@ -60,14 +60,14 @@ Needs credentials. The binary reads only its environment: `make run` and `./bin/
 
 ```sh
 cp .env.example .env   # fill in the connectors you want (docs/datasource-setup-guide.md)
-make docker            # docker compose up --build
+mkdir -p data && set -a && . ./.env && set +a && make run   # or: make docker
 ```
 
 Common failures:
 
 - `config warning: DB_PATH directory "..." does not exist`, then `unable to open database file: out of memory (14)` → create the directory first; the server does not.
 - `bind: address already in use` in the `api server failed` log line → set `API_PORT` to a free port.
-- `"msg":"llm client disabled (missing API key)"` with a key in `.env` → export the variables, or run through Docker Compose.
+- `"msg":"llm client disabled (missing API key)"` with a key in `.env` → run `set -a; . ./.env; set +a` first, or use Docker Compose.
 - `"status":"degraded"` with HTTP 503 from `/health` → `KB_REPO_DIR` points at a missing directory.
 
 Outputs: `make build` writes `bin/xylolabs-kb`. The SQLite database is `DB_PATH` (default `xylolabs-kb.db` in the working directory) and files go to `ATTACHMENT_PATH` (default `attachments/`). Logs are JSON lines on stdout. Docker Compose keeps both in the `kb-data` volume at `/data`. Go caches modules in `$(go env GOMODCACHE)` and builds in `$(go env GOCACHE)`.
@@ -79,7 +79,7 @@ The service pulls messages and documents from the connectors you configure into 
 1. Install Go 1.26.1 or newer, or use Docker instead.
 2. Clone the repository and run `make build` to get `bin/xylolabs-kb`.
 3. Copy `.env.example` to `.env` and fill in the connectors you want; each one turns on when its credentials are set.
-4. Start it with `make docker`, or export the `.env` variables and run `make run`. `curl http://localhost:8080/health` checks that it is up, and `make test` runs the test suite.
+4. Start it with `make docker`, or load `.env` into the shell (`set -a; . ./.env; set +a`) and run `make run`. `curl http://localhost:8080/health` checks that it is up, and `make test` runs the test suite.
 
 [docs/setup.md](docs/setup.md) walks through a full deployment.
 
