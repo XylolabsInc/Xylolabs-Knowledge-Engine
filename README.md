@@ -10,7 +10,7 @@
 
 <h1 align="center">Xylolabs Knowledge Engine</h1>
 
-Search messages and documents from Slack, Discord, Google Workspace, and Notion in one SQLite knowledge base. Set the source credentials in `.env` as described in the [setup guide](docs/setup.md), then start the service.
+Search messages and documents from Slack, Discord, Google Workspace, and Notion in one SQLite knowledge base. Export the source credentials listed in `.env.example` (see the [setup guide](docs/setup.md)), then start the service.
 
 ```sh
 make run
@@ -28,23 +28,60 @@ The [document list API](docs/reference.md#list-documents) returned 1,000 records
 | Extraction & storage | Extracts text from PDFs, images (Gemini vision), Office files, and URLs into SQLite FTS5; `kb-gen` writes curated markdown to Git. |
 | Interfaces | Slack and Discord bots grounded in the markdown KB (with optional Gemini tool calls for Drive/Notion writes), web console, and REST API. |
 
-## Quick start
-
-Requires Go 1.26+ (or Docker).
+## Quickstart (for agents)
 
 ```sh
-git clone https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine.git
-cd Xylolabs-Knowledge-Engine
-cp .env.example .env
-# Fill credentials for the connectors you want (see docs/datasource-setup-guide.md)
-
-make build && make run
-# Or: make docker
-
-curl http://localhost:8080/health
+uname -sm      # Linux x86_64; any Go target works, the build needs no cgo (SQLite is modernc.org/sqlite)
+go version     # go1.26.1 or newer (go.mod: go 1.26.1); go1.27.5 builds it
+df -Pk . | awk 'NR==2 {print ($4 >= 4194304) ? "disk-ok" : "need 4 GiB"}'   # disk-ok; module and build caches
 ```
 
-Mention the bot in Slack or Discord to query the knowledge base, or run `go test -race ./...` to verify locally.
+Install release v0.1.0 (modules pinned by `go.sum`):
+
+```sh
+git clone --branch v0.1.0 --depth 1 https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine.git
+cd Xylolabs-Knowledge-Engine
+go mod download
+make build     # bin/xylolabs-kb
+```
+
+Smoke test, no credentials: start the server on a temporary database and read `/health`.
+
+```sh
+D=$(mktemp -d)
+DB_PATH="$D/kb.db" ATTACHMENT_PATH="$D/attachments" API_HOST=127.0.0.1 API_PORT=18080 ./bin/xylolabs-kb > "$D/kb.log" 2>&1 &
+PID=$!
+curl -s --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:18080/health | cut -d, -f1-2
+# {"checks":{"database":"ok"},"status":"ok"
+kill "$PID"
+```
+
+Needs credentials. The binary reads only its environment: `make run` and `./bin/xylolabs-kb` ignore `.env`, while Docker Compose (`env_file: .env`) and the systemd unit (`EnvironmentFile=/opt/xylolabs-kb/.env`) load it.
+
+```sh
+cp .env.example .env   # fill in the connectors you want (docs/datasource-setup-guide.md)
+make docker            # docker compose up --build
+```
+
+Common failures:
+
+- `config warning: DB_PATH directory "..." does not exist`, then `unable to open database file: out of memory (14)` → create the directory first; the server does not.
+- `bind: address already in use` in the `api server failed` log line → set `API_PORT` to a free port.
+- `"msg":"llm client disabled (missing API key)"` with a key in `.env` → export the variables, or run through Docker Compose.
+- `"status":"degraded"` with HTTP 503 from `/health` → `KB_REPO_DIR` points at a missing directory.
+
+Outputs: `make build` writes `bin/xylolabs-kb`. The SQLite database is `DB_PATH` (default `xylolabs-kb.db` in the working directory) and files go to `ATTACHMENT_PATH` (default `attachments/`). Logs are JSON lines on stdout. Docker Compose keeps both in the `kb-data` volume at `/data`. Go caches modules in `$(go env GOMODCACHE)` and builds in `$(go env GOCACHE)`.
+
+### Slow start (for humans)
+
+The service pulls messages and documents from the connectors you configure into one SQLite FTS5 database and answers questions about them through Slack, Discord, a web console and a REST API.
+
+1. Install Go 1.26.1 or newer, or use Docker instead.
+2. Clone the repository and run `make build` to get `bin/xylolabs-kb`.
+3. Copy `.env.example` to `.env` and fill in the connectors you want; each one turns on when its credentials are set.
+4. Start it with `make docker`, or export the `.env` variables and run `make run`. `curl http://localhost:8080/health` checks that it is up, and `make test` runs the test suite.
+
+[docs/setup.md](docs/setup.md) walks through a full deployment.
 
 ## Documentation
 
