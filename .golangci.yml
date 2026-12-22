@@ -1,0 +1,9 @@
+version: "2"
+linters:
+  settings:
+    staticcheck:
+      # The tool's defaults, without the QF quick-fix suggestions.
+      checks: ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022", "-QF*"]
+  exclusions:
+    # Unchecked Close, Remove, Setenv and similar, as golangci-lint v1 excluded by default.
+    presets: [std-error-handling]
