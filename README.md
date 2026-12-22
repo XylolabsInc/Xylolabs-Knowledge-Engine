@@ -20,6 +20,28 @@ The [document list API](docs/reference.md#list-documents) returned 1,000 records
 
 [Hugging Face collection](https://huggingface.co/collections/Xylolabs/recent-frontier-releases-6b0445748de2afad46cab424) · [Xylolabs](https://xylolabs.com)
 
+## How to start with agents
+
+Start Claude Code, Codex, Gemini CLI or another coding agent in an empty folder and paste this:
+
+```text
+Set up https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine for me.
+1. Read its README.md and AGENTS.md, then follow "Quickstart (for agents)" in the README.
+2. Run the prerequisite checks and tell me what is missing before you install anything.
+3. Follow the quickstart with the release it names: start the server on a temporary database. Note: do not create or read any credentials.
+4. Run the smoke test. It should end with:
+   {"checks":{"database":"ok"},"status":"ok"
+5. Show me the real output, say whether it matches, and list what you installed and where.
+Ask me before you use sudo, connect to any service or need a token.
+```
+
+Then ask for what you need, for example:
+
+- "Walk me through connecting one Slack workspace, and tell me which tokens I have to create myself."
+- "Load a folder of PDFs and answer a question from them."
+
+The smoke test needs no credentials. Connecting Slack, Discord, Google or Notion needs your tokens: put them in `.env` yourself instead of pasting them into the chat. [AGENTS.md](AGENTS.md) has the build, test and safety rules for working on the code.
+
 ## Overview
 
 | Component | Role |
