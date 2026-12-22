@@ -255,9 +255,7 @@ func mergeBranches(branches []map[string]any) map[string]any {
 		if !ok || b["type"] != "string" {
 			return branches[0]
 		}
-		for _, v := range vals {
-			values = append(values, v)
-		}
+		values = append(values, vals...)
 	}
 	return map[string]any{"type": "string", "enum": values}
 }
