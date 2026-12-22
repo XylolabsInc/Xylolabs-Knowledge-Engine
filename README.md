@@ -36,10 +36,10 @@ go version     # go1.26.1 or newer (go.mod: go 1.26.1); go1.27.5 builds it
 df -Pk . | awk 'NR==2 {print ($4 >= 4194304) ? "disk-ok" : "need 4 GiB"}'   # disk-ok; module and build caches
 ```
 
-Install release v0.1.0 (modules pinned by `go.sum`):
+Install release v0.1.1 (modules pinned by `go.sum`):
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine.git
+git clone --branch v0.1.1 --depth 1 https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine.git
 cd Xylolabs-Knowledge-Engine
 go mod download
 make build     # bin/xylolabs-kb
