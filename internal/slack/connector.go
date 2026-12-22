@@ -120,7 +120,12 @@ func (c *Connector) Start(done <-chan struct{}) error {
 	go c.handleEvents(ctx)
 
 	c.logger.Info("starting slack socket mode")
-	return c.socketClient.RunContext(ctx)
+	err := c.socketClient.RunContext(ctx)
+	// RunContext reports the cancelled context; a requested stop is not a failure.
+	if ctx.Err() != nil {
+		return nil
+	}
+	return err
 }
 
 // refreshAccessibleIMs reloads the set of DM channels the bot can post to.
@@ -327,7 +332,9 @@ func (c *Connector) processEvent(ctx context.Context, evt socketmode.Event, queu
 	// events and shows an error on an interaction after 3 seconds, and an ack
 	// without a payload is what closes a submitted modal.
 	if evt.Request != nil && evt.Request.EnvelopeID != "" {
-		c.socketClient.Ack(*evt.Request)
+		if err := c.socketClient.Ack(*evt.Request); err != nil {
+			c.logger.Warn("failed to ack slack envelope", "envelope_id", evt.Request.EnvelopeID, "error", err)
+		}
 	}
 
 	switch evt.Type {
