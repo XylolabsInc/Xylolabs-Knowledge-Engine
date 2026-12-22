@@ -26,9 +26,9 @@ Start Claude Code, Codex, Gemini CLI or another coding agent in an empty folder 
 
 ```text
 Set up https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine for me.
-1. Read its README.md and AGENTS.md, then follow "Quickstart (for agents)" in the README.
+1. Read its README.md and AGENTS.md on GitHub first; the quickstart clones the repository itself.
 2. Run the prerequisite checks and tell me what is missing before you install anything.
-3. Follow the quickstart with the release it names: start the server on a temporary database. Note: do not create or read any credentials.
+3. Follow "Quickstart (for agents)" in the README with the release it names: start the server on a temporary database. Note: do not create or read any credentials.
 4. Run the smoke test. It should end with:
    {"checks":{"database":"ok"},"status":"ok"
 5. Show me the real output, say whether it matches, and list what you installed and where.
@@ -40,7 +40,7 @@ Then ask for what you need, for example:
 - "Walk me through connecting one Slack workspace, and tell me which tokens I have to create myself."
 - "Load a folder of PDFs and answer a question from them."
 
-The smoke test needs no credentials. Connecting Slack, Discord, Google or Notion needs your tokens: put them in `.env` yourself instead of pasting them into the chat. [AGENTS.md](AGENTS.md) has the build, test and safety rules for working on the code.
+The smoke test needs no credentials. Connecting Slack, Discord, Google or Notion needs your tokens: put them in `.env` yourself instead of pasting them into the chat. While cloning a release, git may warn that the tag "is not a commit"; that is harmless. [AGENTS.md](AGENTS.md) has the rules for working on the code.
 
 ## Overview
 
