@@ -22,7 +22,7 @@ The [document list API](docs/reference.md#list-documents) returned 1,000 records
 
 ## How to start with agents
 
-Start Claude Code, Codex, Gemini CLI or another coding agent in an empty folder and paste this:
+Start Claude Code, Codex, Antigravity or another coding agent in an empty folder and paste this:
 
 ```text
 Set up https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine for me.
