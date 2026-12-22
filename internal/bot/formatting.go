@@ -21,7 +21,6 @@ const (
 	notBotCacheTTL        = 5 * time.Minute
 
 	// Token budget estimates (chars-based, ~3 chars per token)
-	maxContextChars = 500000 // ~167k tokens for total context
 	// maxKBContextChars must stay at or above the kbrepo reader's own budget:
 	// the reader already fits the index and detail layers into that, and a
 	// smaller cap here re-truncates the result from the tail, which is exactly
