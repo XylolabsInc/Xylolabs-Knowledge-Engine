@@ -175,8 +175,7 @@ Gemini returns response
 
 The tool loop runs at most 13 rounds (`maxToolIterations` is 12 and the loop runs while `i <= maxToolIterations`). Research-style requests
 ("read this thread and write up the meeting notes") need several
-searches and fetches before an answer can be formed; an earlier limit of 6 was
-routinely exhausted mid-investigation.
+searches and fetches before an answer can be formed.
 
 If the model is still emitting function calls at the limit, the handler makes one
 final call with the tools list cleared and appends an explicit instruction to
@@ -275,7 +274,7 @@ The bot uses a two-stage hierarchical approach to read the markdown knowledge re
 
 ## Connected Systems (Plugins)
 
-Plugins connect the bot to systems such as groupware. Each person connects their own account, the model can look things up at once, and anything that changes the other system waits for that person to press a button. The DaouOffice plugin (`plugins/daouoffice`) is the first one.
+Plugins connect the bot to systems such as groupware. Each person connects their own account, the model can look things up at once, and anything that changes the other system waits for that person to press a button. The DaouOffice plugin (`plugins/daouoffice`) is included.
 
 ### Setup
 

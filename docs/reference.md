@@ -1,6 +1,6 @@
 # Reference
 
-Configuration, REST API, Web Console, Chat Bot, Data Sources, Storage, Scripts, Docker, and Development details moved from the root README.
+Configuration, REST API, Web Console, Chat Bot, Data Sources, Storage, Scripts, Docker, and Development details.
 
 ## Configuration
 
