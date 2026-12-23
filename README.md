@@ -21,24 +21,31 @@ Search messages and documents from Slack, Discord, Google Workspace, and Notion 
 
 [Setup guide](docs/setup.md) · [Xylolabs](https://xylolabs.com)
 
-## Quickstart for humans
+## Quickstart with agents
 
-You need Git, make, curl and [Go](https://go.dev/doc/install) 1.26.1 or newer. Build the server and start it with an empty database; it needs no accounts or keys for this:
+```sh
+claude "Set up https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine by following its docs/agent-quickstart.md"
+```
+
+Codex and other coding agents take the same text.
+
+## Slowstart for humans
+
+You need Git, make, curl (`sudo apt install git make curl` on Ubuntu) and [Go](https://go.dev/doc/install) 1.26.1 or newer. Build the server and start it with an empty database; it needs no accounts or keys for this:
 
 ```sh
 git clone --branch v0.1.1 --depth 1 https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine.git
 cd Xylolabs-Knowledge-Engine
 make build
 ./bin/xylolabs-kb > kb.log 2>&1 &
-sleep 5
-curl -s http://localhost:8080/health
+curl -s --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8080/health
 ```
 
 ```text
 {"checks":{"database":"ok"},"status":"ok","time":"2026-12-23T12:12:40Z"}
 ```
 
-Stop it with `kill %1`. To load your own data, copy the example settings and fill in the services you use. Each one turns on when its credentials are set:
+If nothing comes back, `kb.log` says why. Stop the server with `kill %1`. To load your own data, copy the example settings and fill in the services you use. Each one turns on when its credentials are set. The server reads its settings from the shell and does not create the folder of its database, so export `.env` and make `data/` first:
 
 ```sh
 cp .env.example .env     # then edit .env
@@ -48,20 +55,6 @@ make run
 ```
 
 With Docker, `make docker` reads `.env` itself. The [credentials guide](docs/datasource-setup-guide.md) shows where to get each token, and the [setup guide](docs/setup.md) goes through a full deployment.
-
-## Quickstart for agents
-
-Start Claude Code, Codex or another coding agent in an empty folder and paste this:
-
-```text
-Set up https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine for me.
-Read README.md, AGENTS.md and docs/agent-quickstart.md there first, then follow
-docs/agent-quickstart.md. Show me the real output of the smoke test. It should end with:
-{"checks":{"database":"ok"},"status":"ok"
-Ask me before you use sudo, connect to any service or need a token.
-```
-
-[docs/agent-quickstart.md](docs/agent-quickstart.md) has the host checks, install steps with fixed versions and fixes for common errors.
 
 ## Overview
 
