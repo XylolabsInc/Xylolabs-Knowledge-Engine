@@ -18,8 +18,8 @@ xylolabs-kb uses `modernc.org/sqlite` (pure Go), so no system SQLite installatio
 ## 1. Clone and Build
 
 ```bash
-git clone https://github.com/xylolabsinc/xylolabs-kb.git
-cd xylolabs-kb
+git clone https://github.com/XylolabsInc/Xylolabs-Knowledge-Engine.git
+cd Xylolabs-Knowledge-Engine
 
 # Build the binary
 go build -o bin/xylolabs-kb ./cmd/xylolabs-kb/
